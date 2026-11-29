@@ -1,0 +1,8 @@
+recipe: 1
+name: "step-without-disabled"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true

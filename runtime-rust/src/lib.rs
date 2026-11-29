@@ -1,0 +1,12 @@
+//! The Rust runtime for recipe files.
+
+pub mod catalogue;
+pub mod error;
+pub mod json;
+pub mod ops;
+pub mod recipe;
+pub mod run;
+pub mod value;
+
+pub use ops::run_operation;
+pub use run::{RunOutcome, run_recipe};

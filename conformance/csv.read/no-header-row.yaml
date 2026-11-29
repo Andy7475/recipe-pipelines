@@ -1,0 +1,9 @@
+description: With no header row, fields are named field_1, field_2 and so on.
+op: csv.read@1
+args: { delimiter: ",", headerRow: false }
+input:
+  text: "1,Ana Silva\n2,Ben Okoro\n"
+expect:
+  fields: [{ name: "field_1", type: "string" }, { name: "field_2", type: "string" }]
+  rows: [["1", "Ana Silva"], ["2", "Ben Okoro"]]
+  failures: []

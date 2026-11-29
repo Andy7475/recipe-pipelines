@@ -138,7 +138,7 @@ Arguments: `field`, `find`, `replaceWith`, `match` (`whole` or `part`).
 
 - **Recipe error**: the file cannot be read as a recipe, so no step runs. Examples: YAML that does not parse, an unknown top-level key, an unsupported `recipe` format version, an unsupported catalogue version.
 - **Step error**: a problem with a position in the recipe, so the run stops at that step. Examples: an unknown operation, a missing or invalid argument, a missing field, bad CSV, a conversion failure under `onFailure: stop`.
-- Error codes: `argumentInvalid`, `fieldNotFound`, `fieldExists`, `fieldTypeMismatch`, `conversionFailure`, `csvInvalidUtf8`, `csvRowLength`, `csvHeaderInvalid`, `csvQuote`.
+- Error codes: `argumentInvalid`, `fieldNotFound`, `fieldExists`, `fieldTypeMismatch`, `conversionFailure`, `csvInvalidUtf8`, `csvRowLength`, `csvHeaderInvalid`, `csvQuote`. Added during the build: `recipeInvalid`, `recipeVersionUnsupported` and `catalogueUnsupported` (recipe errors), and `operationUnknown` and `valueTypeMismatch` (step errors). The full table, with each code's location keys, is in [../conformance/README.md](../conformance/README.md).
 - Errors are compared by code and location, never by message text.
 - `step` and `row` count from 1. Row 1 is the first data row, not the header.
 
@@ -167,7 +167,8 @@ Or, when a step error stops the run:
 - **Operation case**: `op`, `args`, `input` and `expect` (either output or `error`).
   - For operations that take a table, `input` uses the table shape from Run output.
   - For `csv.read`, `input` is `{ text: "…" }`, or `{ base64: "…" }` for cases about bytes, such as a byte order mark or invalid UTF-8.
-- **Recipe case**: a recipe file, a CSV file and an expected output file in `conformance/recipes/`.
+- **Recipe case**: a directory in `conformance/recipes/` holding `recipe.yaml`, `input.csv` and `expected.json`.
+- The full case format is in [../conformance/README.md](../conformance/README.md).
 - Cases are YAML.
 - The Rust runtime runs them with `cargo test`. The TypeScript runtime runs them with the editor's test command.
 

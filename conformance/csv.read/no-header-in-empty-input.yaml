@@ -1,0 +1,7 @@
+description: Empty input has no header row, which is a step error when headerRow is true.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: ""
+expect:
+  error: { code: "csvHeaderInvalid" }

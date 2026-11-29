@@ -1,0 +1,7 @@
+description: A row with a different number of values from the header is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\n1,2\n3\n"
+expect:
+  error: { code: "csvRowLength", row: 2 }

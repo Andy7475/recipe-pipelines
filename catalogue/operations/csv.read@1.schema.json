@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "csv.read@1 arguments",
+  "type": "object",
+  "properties": {
+    "delimiter": {
+      "type": "string",
+      "enum": [",", ";", "\t", "|"],
+      "default": ",",
+      "x-ui": { "label": "Delimiter", "optionLabels": { ",": "Comma", ";": "Semicolon", "\t": "Tab", "|": "Pipe" } }
+    },
+    "headerRow": {
+      "type": "boolean",
+      "default": true,
+      "x-ui": { "label": "Header row" }
+    }
+  },
+  "required": ["delimiter", "headerRow"],
+  "additionalProperties": false
+}

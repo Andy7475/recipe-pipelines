@@ -1,0 +1,6 @@
+recipe: 1
+name: "unknown-top-level-key"
+catalogue: "core@0.1"
+errors:
+  policy: "skip"
+steps: []

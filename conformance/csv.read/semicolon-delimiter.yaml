@@ -1,0 +1,9 @@
+description: The delimiter argument sets the character between values.
+op: csv.read@1
+args: { delimiter: ";", headerRow: true }
+input:
+  text: "a;b\n1,5;2\n"
+expect:
+  fields: [{ name: "a", type: "string" }, { name: "b", type: "string" }]
+  rows: [["1,5", "2"]]
+  failures: []

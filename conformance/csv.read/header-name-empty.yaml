@@ -1,0 +1,7 @@
+description: An empty header name is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,\n1,2\n"
+expect:
+  error: { code: "csvHeaderInvalid" }

@@ -1,0 +1,7 @@
+description: The delimiter must be one of comma, semicolon, tab or pipe.
+op: csv.read@1
+args: { delimiter: ":", headerRow: true }
+input:
+  text: "a:b\n"
+expect:
+  error: { code: "argumentInvalid" }

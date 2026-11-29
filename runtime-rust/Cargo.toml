@@ -1,0 +1,20 @@
+[package]
+name = "recipe-runtime"
+version = "0.1.0"
+edition = "2024"
+description = "Rust runtime for recipe files"
+license = "Apache-2.0"
+
+[lib]
+name = "recipe_runtime"
+path = "src/lib.rs"
+
+[[bin]]
+name = "recipe"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.23"
+jsonschema = { version = "0.63", default-features = false }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_norway = "0.9"

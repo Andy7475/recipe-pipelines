@@ -1,0 +1,17 @@
+{
+  "name": "core",
+  "version": "0.1",
+  "operations": [
+    {
+      "id": "csv.read",
+      "version": 1,
+      "title": "Read CSV",
+      "description": "Reads CSV text into a table. Every field is a string.",
+      "kind": "flatMap",
+      "sideEffects": "pure",
+      "input": "bytes",
+      "output": "table",
+      "arguments": "operations/csv.read@1.schema.json"
+    }
+  ]
+}

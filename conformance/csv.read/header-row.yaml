@@ -1,0 +1,9 @@
+description: The first row gives the field names. Every field is a string.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "id,full_name\n1,Ana Silva\n2,Ben Okoro\n"
+expect:
+  fields: [{ name: "id", type: "string" }, { name: "full_name", type: "string" }]
+  rows: [["1", "Ana Silva"], ["2", "Ben Okoro"]]
+  failures: []

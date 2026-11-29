@@ -1,0 +1,4 @@
+recipe: 2
+name: "recipe-version-unsupported"
+catalogue: "core@0.1"
+steps: []

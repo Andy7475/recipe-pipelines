@@ -1,0 +1,7 @@
+description: An argument that the operation does not have is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true, quote: "'" }
+input:
+  text: "a\n1\n"
+expect:
+  error: { code: "argumentInvalid" }

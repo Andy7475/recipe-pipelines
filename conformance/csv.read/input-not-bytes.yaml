@@ -1,0 +1,8 @@
+description: csv.read needs bytes. A table as input is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  fields: [{ name: "a", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "valueTypeMismatch" }

@@ -1,0 +1,9 @@
+description: Empty input with headerRow false is a table with no fields and no rows.
+op: csv.read@1
+args: { delimiter: ",", headerRow: false }
+input:
+  text: ""
+expect:
+  fields: []
+  rows: []
+  failures: []

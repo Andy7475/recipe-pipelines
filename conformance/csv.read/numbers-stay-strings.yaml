@@ -1,0 +1,9 @@
+description: No types are inferred. Numbers, booleans and dates stay strings.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "id,dob,is_member\n007,1990-04-12,true\n"
+expect:
+  fields: [{ name: "id", type: "string" }, { name: "dob", type: "string" }, { name: "is_member", type: "string" }]
+  rows: [["007", "1990-04-12", "true"]]
+  failures: []
