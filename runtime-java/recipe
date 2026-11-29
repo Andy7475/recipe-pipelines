@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs a recipe file in the JVM: ./recipe run <recipe-file> <csv-file>
+# Build the jar first with: mvn -q package
+# The JVM needs the incubator Vector API to run the module's WebAssembly SIMD instructions (ADR 0004).
+exec java --add-modules jdk.incubator.vector -jar "$(dirname "$0")/target/runtime-java.jar" "$@"

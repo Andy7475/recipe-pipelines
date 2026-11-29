@@ -1,0 +1,20 @@
+[package]
+name = "recipe-runtime-wasm"
+version = "0.1.0"
+edition = "2024"
+description = "The Rust runtime as a WebAssembly module, for hosts such as the JVM"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+recipe-runtime = { path = "../runtime-rust" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+opt-level = "s"
+# No link-time optimisation: with LTO, LLVM spreads WebAssembly SIMD instructions through the module,
+# and Chicory's SIMD interpreter then reads memory out of bounds (ADR 0004). Without LTO, only one
+# function uses SIMD (bytecount, through jsonschema), and every conformance case passes in the JVM.
+lto = false

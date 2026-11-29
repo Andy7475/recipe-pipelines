@@ -18,7 +18,7 @@ The full set of prototype decisions is in [docs/prototype-spec.md](docs/prototyp
 
 - Input: one CSV file.
 - Operations: `csv.read@1`, `field.rename@1`, `field.convert@1` (target types `integer`, `decimal`, `boolean`, `date`), `field.replace@1` (match defaults to whole value).
-- Runtimes: browser editor (Vite and TypeScript) and a Rust command-line program. Java comes later.
+- Runtimes: browser editor (Vite and TypeScript) and a Rust command-line program. The Java runtime runs the Rust runtime as WebAssembly in the JVM, with no operation code of its own ([ADR 0004](docs/adr/0004-java-runs-the-rust-runtime-as-webassembly.md)).
 
 ## Writing style
 
