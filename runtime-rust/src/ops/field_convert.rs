@@ -2,6 +2,7 @@
 
 use serde_json::Value as Json;
 
+use super::date_pattern::DatePattern;
 use super::{OperationOutput, table_input};
 use crate::error::StepError;
 use crate::value::{Cell, Failure, FieldType, Value};
@@ -9,7 +10,14 @@ use crate::value::{Cell, Failure, FieldType, Value};
 /// What a string is converted to, with the arguments that apply to that target type.
 enum Target {
     Integer,
-    Decimal { scale: u32 },
+    Decimal {
+        scale: u32,
+    },
+    Boolean {
+        trues: Vec<String>,
+        falses: Vec<String>,
+    },
+    Date(DatePattern),
 }
 
 impl Target {
@@ -19,10 +27,27 @@ impl Target {
             "decimal" => Ok(Target::Decimal {
                 scale: args["scale"].as_u64().unwrap() as u32,
             }),
-            other => Err(StepError::new(
-                "notImplemented",
-                format!("converting to {other} is not implemented yet"),
-            )),
+            "boolean" => {
+                let list = |key: &str| -> Vec<String> {
+                    args[key]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|v| v.as_str().unwrap().to_string())
+                        .collect()
+                };
+                let (trues, falses) = (list("trueValues"), list("falseValues"));
+                if let Some(both) = trues.iter().find(|v| falses.contains(v)) {
+                    return Err(StepError::argument_invalid(format!(
+                        "{both:?} is in both trueValues and falseValues"
+                    )));
+                }
+                Ok(Target::Boolean { trues, falses })
+            }
+            "date" => DatePattern::parse(args["dateFormat"].as_str().unwrap())
+                .map(Target::Date)
+                .map_err(StepError::argument_invalid),
+            other => unreachable!("the argument schema allows no target type {other}"),
         }
     }
 
@@ -30,6 +55,8 @@ impl Target {
         match self {
             Target::Integer => FieldType::Integer,
             Target::Decimal { scale } => FieldType::Decimal { scale: *scale },
+            Target::Boolean { .. } => FieldType::Boolean,
+            Target::Date(_) => FieldType::Date,
         }
     }
 
@@ -38,6 +65,16 @@ impl Target {
         match self {
             Target::Integer => parse_integer(text).map(Cell::Integer),
             Target::Decimal { scale } => parse_decimal(text, *scale).map(Cell::Decimal),
+            Target::Boolean { trues, falses } => {
+                if trues.iter().any(|v| v == text) {
+                    Some(Cell::Boolean(true))
+                } else if falses.iter().any(|v| v == text) {
+                    Some(Cell::Boolean(false))
+                } else {
+                    None
+                }
+            }
+            Target::Date(pattern) => pattern.parse_date(text).map(Cell::Date),
         }
     }
 }

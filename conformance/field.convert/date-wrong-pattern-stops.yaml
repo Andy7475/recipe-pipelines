@@ -1,0 +1,8 @@
+description: The example from the whitepaper. 30/07/2001 does not match yyyy-MM-dd, so with onFailure stop the run stops.
+op: field.convert@1
+args: { field: "dob", to: "date", dateFormat: "yyyy-MM-dd", onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "dob", type: "string" }]
+  rows: [["1990-04-12"], ["30/07/2001"]]
+expect:
+  error: { code: "conversionFailure", row: 2, field: "dob" }

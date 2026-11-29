@@ -1,0 +1,10 @@
+description: A date is written in ISO form, YYYY-MM-DD, whatever the input pattern.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "yyyy-MM-dd", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1990-04-12"], ["2001-07-30"]]
+expect:
+  fields: [{ name: "v", type: "date" }]
+  rows: [["1990-04-12"], ["2001-07-30"]]
+  failures: []

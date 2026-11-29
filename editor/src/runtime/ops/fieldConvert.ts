@@ -1,6 +1,7 @@
 // field.convert@1: converts a string field to an integer, decimal, boolean or date field.
 
 import { StepError } from "../errors";
+import { DatePattern } from "./datePattern";
 import type { Cell, Failure, Field, Value } from "../value";
 import { type OperationOutput, tableInput } from "./index";
 
@@ -29,8 +30,27 @@ function target(args: Args): Target {
       const scale = args.scale!;
       return { field: (name) => ({ name, type: "decimal", scale }), convert: (text) => parseDecimal(text, scale) };
     }
-    default:
-      throw new StepError("notImplemented", `converting to ${args.to} is not implemented yet`);
+    case "boolean": {
+      const trues = args.trueValues!;
+      const falses = args.falseValues!;
+      const both = trues.find((v) => falses.includes(v));
+      if (both !== undefined) {
+        throw StepError.argumentInvalid(`${JSON.stringify(both)} is in both trueValues and falseValues`);
+      }
+      return {
+        field: (name) => ({ name, type: "boolean" }),
+        convert: (text) => (trues.includes(text) ? true : falses.includes(text) ? false : undefined),
+      };
+    }
+    case "date": {
+      let pattern: DatePattern;
+      try {
+        pattern = DatePattern.parse(args.dateFormat!);
+      } catch (error) {
+        throw StepError.argumentInvalid((error as Error).message);
+      }
+      return { field: (name) => ({ name, type: "date" }), convert: (text) => pattern.parseDate(text) ?? undefined };
+    }
   }
 }
 

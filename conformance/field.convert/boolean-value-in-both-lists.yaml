@@ -1,0 +1,8 @@
+description: A value in both lists is a step error, found before any row is read.
+op: field.convert@1
+args: { field: "v", to: "boolean", trueValues: ["1", "x"], falseValues: ["0", "x"], onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "argumentInvalid" }

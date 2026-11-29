@@ -1,0 +1,8 @@
+description: MMM (a month name) is not supported. Only M and MM are.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "dd-MMM-yyyy", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["30-Jul-2001"]]
+expect:
+  error: { code: "argumentInvalid" }

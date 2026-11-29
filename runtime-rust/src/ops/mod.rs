@@ -1,6 +1,7 @@
 //! Operations, and running one operation on one value.
 
 mod csv_read;
+mod date_pattern;
 mod field_convert;
 mod field_rename;
 
