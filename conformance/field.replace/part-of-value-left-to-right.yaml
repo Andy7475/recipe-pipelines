@@ -1,0 +1,10 @@
+description: Occurrences are found from left to right and do not overlap. A replacement is not searched again.
+op: field.replace@1
+args: { field: "v", find: "aa", replaceWith: "a", match: "part" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["aaaa"], ["aaa"]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["aa"], ["aa"]]
+  failures: []

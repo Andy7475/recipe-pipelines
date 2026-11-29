@@ -1,0 +1,10 @@
+description: find and replaceWith are plain text. Characters such as . and $ have no special meaning.
+op: field.replace@1
+args: { field: "v", find: ".", replaceWith: "$&$1", match: "part" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["a.b"], ["ab"]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["a$&$1b"], ["ab"]]
+  failures: []

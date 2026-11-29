@@ -34,6 +34,17 @@
       "input": "table",
       "output": "table",
       "arguments": "operations/field.convert@1.schema.json"
+    },
+    {
+      "id": "field.replace",
+      "version": 1,
+      "title": "Replace value",
+      "description": "Replaces a value, or part of a value, in a string field.",
+      "kind": "map",
+      "sideEffects": "pure",
+      "input": "table",
+      "output": "table",
+      "arguments": "operations/field.replace@1.schema.json"
     }
   ]
 }

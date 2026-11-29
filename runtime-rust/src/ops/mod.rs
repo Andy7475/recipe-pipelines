@@ -4,6 +4,7 @@ mod csv_read;
 mod date_pattern;
 mod field_convert;
 mod field_rename;
+mod field_replace;
 
 use serde_json::Value as Json;
 
@@ -56,6 +57,7 @@ pub fn run_operation(
         "csv.read@1" => csv_read::run(args, input),
         "field.rename@1" => field_rename::run(args, input),
         "field.convert@1" => field_convert::run(args, input),
+        "field.replace@1" => field_replace::run(args, input),
         _ => unreachable!("{reference} is in the catalogue but has no implementation"),
     }
 }

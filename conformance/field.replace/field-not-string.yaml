@@ -1,0 +1,8 @@
+description: field.replace@1 works only on string fields. Any other field type is a step error.
+op: field.replace@1
+args: { field: "v", find: "1", replaceWith: "2", match: "whole" }
+input:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [["1"]]
+expect:
+  error: { code: "fieldTypeMismatch", field: "v" }

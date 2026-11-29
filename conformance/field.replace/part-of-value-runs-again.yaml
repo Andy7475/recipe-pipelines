@@ -1,0 +1,10 @@
+description: Why whole is the default. With match part, replacing M with MALE also changes MALE into MALEALE.
+op: field.replace@1
+args: { field: "v", find: "M", replaceWith: "MALE", match: "part" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["M"], ["MALE"]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["MALE"], ["MALEALE"]]
+  failures: []

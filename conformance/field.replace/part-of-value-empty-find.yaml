@@ -1,0 +1,8 @@
+description: With match part, find must not be the empty string.
+op: field.replace@1
+args: { field: "v", find: "", replaceWith: "x", match: "part" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["a"]]
+expect:
+  error: { code: "argumentInvalid" }

@@ -1,0 +1,10 @@
+description: Only the named field changes.
+op: field.replace@1
+args: { field: "sex", find: "M", replaceWith: "MALE", match: "whole" }
+input:
+  fields: [{ name: "id", type: "integer" }, { name: "code", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "M", "M"]]
+expect:
+  fields: [{ name: "id", type: "integer" }, { name: "code", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "M", "MALE"]]
+  failures: []
