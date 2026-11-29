@@ -21,3 +21,17 @@ Read [docs/whitepaper.md](docs/whitepaper.md) before you change the design or st
 ## Writing style
 
 Use plain, literal prose: plain words, short sentences, no metaphors.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for Andy7475/recipe-pipelines, using the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
