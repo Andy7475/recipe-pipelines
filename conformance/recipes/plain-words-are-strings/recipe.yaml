@@ -1,0 +1,19 @@
+recipe: 1
+name: "n"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false
+  - op: "field.rename@1"
+    args:
+      field: name
+      newName: yes
+    disabled: false
+  - op: "field.rename@1"
+    args:
+      field: id
+      newName: 1.5
+    disabled: false

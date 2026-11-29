@@ -25,7 +25,8 @@ impl Target {
         match args["to"].as_str().unwrap() {
             "integer" => Ok(Target::Integer),
             "decimal" => Ok(Target::Decimal {
-                scale: args["scale"].as_u64().unwrap() as u32,
+                // The schema allows only whole numbers from 0 to 18. A conformance case may write one as 2.0.
+                scale: args["scale"].as_f64().unwrap() as u32,
             }),
             "boolean" => {
                 let list = |key: &str| -> Vec<String> {

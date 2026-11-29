@@ -42,9 +42,16 @@ function argumentOrder(reference: string, args: Record<string, unknown>): string
   return [...known, ...others];
 }
 
-/** A JSON string is a valid YAML double-quoted string. */
+/**
+ * A JSON string is a valid YAML double-quoted string. JSON.stringify escapes the C0 control characters;
+ * YAML also does not allow DEL, the C1 control characters (U+0085 is escaped too, because YAML 1.1
+ * reads it as a line break) or U+FFFE and U+FFFF in a file, so those are escaped as \uXXXX as well.
+ */
 function quote(text: string): string {
-  return JSON.stringify(text);
+  return JSON.stringify(text).replace(
+    /[\u007f-\u009f\ufffe\uffff]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
 }
 
 function scalar(value: unknown): string {

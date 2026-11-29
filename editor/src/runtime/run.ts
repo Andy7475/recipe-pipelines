@@ -8,8 +8,8 @@ import type { Failure, Value } from "./value";
 
 export type RunOutcome =
   | { kind: "done"; value: Value; failures: { step: number; failure: Failure }[] }
-  | { kind: "stepFailed"; step: number; error: StepError }
-  | { kind: "recipeFailed"; error: RecipeError };
+  | { kind: "stepError"; step: number; error: StepError }
+  | { kind: "recipeError"; error: RecipeError };
 
 /** The run output JSON (see conformance/README.md). */
 export function runOutputJson(outcome: RunOutcome): Json {
@@ -19,9 +19,9 @@ export function runOutputJson(outcome: RunOutcome): Json {
         ...encodeValue(outcome.value),
         failures: outcome.failures.map(({ step, failure }) => encodeFailure(failure, step)),
       };
-    case "stepFailed":
+    case "stepError":
       return { error: { ...stepErrorJson(outcome.error, outcome.step) } };
-    case "recipeFailed":
+    case "recipeError":
       return { error: { code: outcome.error.code, message: outcome.error.message } };
   }
 }
@@ -38,7 +38,7 @@ export function runSteps(recipe: Recipe, input: Uint8Array): RunOutcome {
       value = output.value;
       failures.push(...output.failures.map((failure) => ({ step: number, failure })));
     } catch (error) {
-      if (error instanceof StepError) return { kind: "stepFailed", step: number, error };
+      if (error instanceof StepError) return { kind: "stepError", step: number, error };
       throw error;
     }
   }
@@ -52,7 +52,7 @@ export function runRecipe(recipeText: string, input: Uint8Array): RunOutcome & {
     outcome = runSteps(parseRecipe(recipeText), input);
   } catch (error) {
     if (!(error instanceof RecipeError)) throw error;
-    outcome = { kind: "recipeFailed", error };
+    outcome = { kind: "recipeError", error };
   }
   return { ...outcome, toJson: () => runOutputJson(outcome) };
 }

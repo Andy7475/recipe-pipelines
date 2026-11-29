@@ -21,11 +21,14 @@ conformance/
   <op>/*.yaml                    operation cases, e.g. field.convert/date-invalid.yaml
   recipes/                       recipe cases: recipe file, CSV file, expected output
 editor/                          Vite + TypeScript, npm
-  src/ops/  src/engine/  src/recipe/  src/ui/  src/worker.ts
-  test/conformance.test.ts
+  src/runtime/                   the TypeScript runtime: values, catalogue, YAML reading, recipe, run, ops/
+  src/editor/                    the recipe checker and the recipe file writer (no DOM)
+  src/ui/                        the page, argument forms, and the Web Worker (worker.ts)
+  test/                          conformance.test.ts, checker.test.ts, recipeFile.test.ts
 runtime-rust/
-  src/main.rs  src/ops/  src/engine.rs  src/recipe.rs
-  tests/conformance.rs
+  src/main.rs                    the recipe command
+  src/lib.rs  src/run.rs  src/recipe.rs  src/yaml.rs  src/catalogue.rs  src/json.rs  src/ops/
+  tests/conformance.rs  tests/cli.rs
 ```
 
 - Both runtimes read `catalogue/` and `conformance/` from the repository root. Neither keeps its own copy in the source tree.
@@ -61,6 +64,12 @@ steps:
 - Field arguments store the field name, not its position.
 - A disabled step is skipped by every runtime and ignored by the type checker.
 - The editor writes recipe files in one fixed form: fixed key order, fixed quoting, every argument present. Loading and saving a file the editor wrote gives exactly the same bytes. A file edited by hand gives the same recipe, but comments and formatting may be lost.
+- Every runtime reads values with the same rules, not its YAML library's rules ([ADR 0003](adr/0003-own-rules-for-reading-recipe-yaml.md)):
+  - A quoted value is a string.
+  - An unquoted value is null (`null`, `~` or nothing), `true`, `false`, an integer (`0` or `-?[1-9][0-9]*`, at most 2^53 - 1 either way), or else a string. So `2.0`, `02` and `yes` are strings.
+  - Tags, anchors, aliases, duplicate keys, keys that are not text, more than one document, and characters YAML does not allow in a file are recipe errors.
+- The editor escapes DEL, the C1 control characters, U+FFFE and U+FFFF in strings, so every runtime can read every file it writes.
+- `recipe` must be the integer 1. Another integer is `recipeVersionUnsupported`. Any other value is `recipeInvalid`.
 
 ## Catalogue versions
 
@@ -161,6 +170,7 @@ Or, when a step error stops the run:
 - Each row is an array in field order. Rows are never objects, because object key order differs between languages.
 - `failures` lists every conversion failure that became null under `onFailure: setNull`. This includes empty strings under `onEmptyString: fail`. Conformance cases compare it, together with the table.
 - A decimal field's entry in `fields` carries its `scale`.
+- When the last value is bytes, not a table, the output is `{ "bytes": "<base64>", "failures": [] }`. This happens only for a recipe with no enabled steps.
 
 ## Conformance cases
 

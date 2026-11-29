@@ -39,6 +39,8 @@ expect:
 - `input.csv`: the bytes given to the first step.
 - `expected.json`: the run output. In a run output, each failure and each step error also has `step`.
 
+Runtimes read recipe files with the value rules in [ADR 0003](../docs/adr/0003-own-rules-for-reading-recipe-yaml.md), not with their YAML library's rules. The cases named `number-*`, `recipe-version-*`, `yaml-*`, `control-character-*` and `plain-words-are-strings` test those rules.
+
 ## Values
 
 A table is written as `fields` and `rows`. Each row is an array in field order.

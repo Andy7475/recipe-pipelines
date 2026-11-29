@@ -17,4 +17,7 @@ path = "src/main.rs"
 base64 = "0.23"
 jsonschema = { version = "0.63", default-features = false }
 serde_json = { version = "1", features = ["preserve_order"] }
+yaml-rust2 = "0.13"
+
+[dev-dependencies]
 serde_norway = "0.9"

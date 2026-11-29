@@ -1,0 +1,10 @@
+recipe: 1
+name: "n"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: &yes true
+      extra: *yes
+    disabled: false

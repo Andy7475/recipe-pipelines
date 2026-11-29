@@ -17,9 +17,9 @@ pub enum RunOutcome {
         failures: Vec<(usize, Failure)>,
     },
     /// A step error stopped the run at step `step` (counted from 1).
-    StepFailed { step: usize, error: StepError },
+    StepError { step: usize, error: StepError },
     /// The recipe file could not be read. No step ran.
-    RecipeFailed(RecipeError),
+    RecipeError(RecipeError),
 }
 
 impl RunOutcome {
@@ -35,8 +35,8 @@ impl RunOutcome {
                 out.insert("failures".into(), failures);
                 Json::Object(out)
             }
-            RunOutcome::StepFailed { step, error } => encode_step_error(error, Some(*step)),
-            RunOutcome::RecipeFailed(error) => {
+            RunOutcome::StepError { step, error } => encode_step_error(error, Some(*step)),
+            RunOutcome::RecipeError(error) => {
                 json!({ "error": { "code": error.code, "message": error.message } })
             }
         }
@@ -46,8 +46,8 @@ impl RunOutcome {
     pub fn exit_code(&self) -> i32 {
         match self {
             RunOutcome::Done { .. } => 0,
-            RunOutcome::StepFailed { .. } => 1,
-            RunOutcome::RecipeFailed(_) => 2,
+            RunOutcome::StepError { .. } => 1,
+            RunOutcome::RecipeError(_) => 2,
         }
     }
 }
@@ -56,7 +56,7 @@ impl RunOutcome {
 pub fn run_recipe(recipe_text: &str, input: &[u8]) -> RunOutcome {
     let recipe = match parse_recipe(recipe_text) {
         Ok(recipe) => recipe,
-        Err(error) => return RunOutcome::RecipeFailed(error),
+        Err(error) => return RunOutcome::RecipeError(error),
     };
     let mut value = Value::Bytes(input.to_vec());
     let mut failures = Vec::new();
@@ -71,7 +71,7 @@ pub fn run_recipe(recipe_text: &str, input: &[u8]) -> RunOutcome {
                 failures.extend(output.failures.into_iter().map(|f| (number, f)));
             }
             Err(error) => {
-                return RunOutcome::StepFailed {
+                return RunOutcome::StepError {
                     step: number,
                     error,
                 };

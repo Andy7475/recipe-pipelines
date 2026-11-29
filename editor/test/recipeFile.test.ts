@@ -89,6 +89,25 @@ describe("writeRecipeFile", () => {
     expect(text).toContain('delimiter: "\\t"');
     expect(loadRecipeFile(text)).toEqual(tricky);
   });
+
+  it("escapes characters that YAML does not allow in a file, so every runtime can read the file", () => {
+    const controls: Recipe = {
+      name: "controls",
+      catalogue: "core@0.1",
+      steps: [
+        {
+          op: "field.replace@1",
+          args: { field: "a", find: "x\u007fy", replaceWith: "\u0085\u0080\u009f\ufffe", match: "part" },
+          disabled: false,
+        },
+      ],
+    };
+    const text = writeRecipeFile(controls);
+    expect(text).toContain(String.raw`find: "x\u007fy"`);
+    expect(text).toContain(String.raw`replaceWith: "\u0085\u0080\u009f\ufffe"`);
+    expect(text).not.toMatch(/[\u007f-\u009f\ufffe]/);
+    expect(loadRecipeFile(text)).toEqual(controls);
+  });
 });
 
 describe("loadRecipeFile", () => {

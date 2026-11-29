@@ -1,9 +1,9 @@
 // Reading recipe files.
 
-import { parse } from "yaml";
 
 import { recipeProblem, supportsCatalogue } from "./catalogue";
 import { RecipeError } from "./errors";
+import { readYaml } from "./yaml";
 
 /** The only recipe file format version this runtime reads. */
 export const FORMAT_VERSION = 1;
@@ -20,19 +20,18 @@ export interface Recipe {
   steps: Step[];
 }
 
-/** Reads a recipe file (YAML or JSON). Throws RecipeError. */
+/** Reads a recipe file. JSON is also YAML, so a JSON recipe file reads the same way. Throws RecipeError. */
 export function parseRecipe(text: string): Recipe {
   let json: any;
   try {
-    // uniqueKeys (the default) makes a duplicate key an error.
-    json = parse(text, { uniqueKeys: true });
+    json = readYaml(text);
   } catch (error) {
-    throw RecipeError.invalid(`the recipe file is not valid YAML: ${(error as Error).message}`);
+    throw RecipeError.invalid((error as Error).message);
   }
   if (json === null || typeof json !== "object" || Array.isArray(json)) {
     throw RecipeError.invalid("the recipe file must be a mapping");
   }
-  if (Number.isInteger(json.recipe) && json.recipe >= 0 && json.recipe !== FORMAT_VERSION) {
+  if (Number.isInteger(json.recipe) && json.recipe !== FORMAT_VERSION) {
     throw new RecipeError(
       "recipeVersionUnsupported",
       `recipe format version ${json.recipe} is not supported; this runtime reads version ${FORMAT_VERSION}`,

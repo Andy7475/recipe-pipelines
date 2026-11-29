@@ -4,9 +4,10 @@ use serde_json::Value as Json;
 
 use crate::catalogue;
 use crate::error::RecipeError;
+use crate::yaml::read_yaml;
 
 /// The only recipe file format version this runtime reads.
-pub const FORMAT_VERSION: u64 = 1;
+pub const FORMAT_VERSION: i64 = 1;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Step {
@@ -22,18 +23,13 @@ pub struct Recipe {
     pub steps: Vec<Step>,
 }
 
-/// Reads a recipe file (YAML or JSON).
+/// Reads a recipe file. JSON is also YAML, so a JSON recipe file reads the same way.
 pub fn parse_recipe(text: &str) -> Result<Recipe, RecipeError> {
-    // Parse to a YAML value first: unlike a JSON value, it rejects duplicate keys.
-    let yaml: serde_norway::Value = serde_norway::from_str(text)
-        .map_err(|e| RecipeError::invalid(format!("the recipe file is not valid YAML: {e}")))?;
-    let json: Json = serde_json::to_value(&yaml).map_err(|e| {
-        RecipeError::invalid(format!("the recipe file cannot be read as JSON: {e}"))
-    })?;
+    let json = read_yaml(text).map_err(RecipeError::invalid)?;
     if !json.is_object() {
         return Err(RecipeError::invalid("the recipe file must be a mapping"));
     }
-    if let Some(version) = json["recipe"].as_u64()
+    if let Some(version) = json["recipe"].as_i64()
         && version != FORMAT_VERSION
     {
         return Err(RecipeError {
