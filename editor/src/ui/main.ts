@@ -252,10 +252,11 @@ function renderStepStatus(): void {
 
 function statusView(view: StepView): Node[] {
   if (view.error) return [h("p", { class: "message error" }, view.error.message)];
-  if (view.notRun) return [h("p", { class: "hint" }, "Not run: an earlier step has no output.")];
-  if (!view.outputFields) return [];
+  const notRun = view.notRun ? h("p", { class: "hint" }, "Not run: an earlier step has no output.") : null;
+  if (!view.outputFields) return notRun ? [notRun] : [];
   const changedAt = new Map(view.changes.map((c) => [c.index, c]));
   return [
+    ...(notRun ? [notRun] : []),
     h(
       "div",
       { class: "chips" },

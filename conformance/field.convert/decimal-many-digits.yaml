@@ -1,0 +1,10 @@
+description: A decimal has no limit on the number of digits before the point. It is exact, never a floating-point number.
+op: field.convert@1
+args: { field: "v", to: "decimal", scale: 2, onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["123456789012345678901234567890.1"], ["0.1"]]
+expect:
+  fields: [{ name: "v", type: "decimal", scale: 2 }]
+  rows: [["123456789012345678901234567890.10"], ["0.10"]]
+  failures: []

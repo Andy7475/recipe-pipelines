@@ -1,0 +1,18 @@
+description: "No plus sign, spaces, decimal point, exponent or thousands separator. Each is a conversion failure."
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["+1"], [" 1"], ["1 "], ["1.0"], ["1e3"], ["1,000"], ["one"], ["-"]]
+expect:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [[null], [null], [null], [null], [null], [null], [null], [null]]
+  failures:
+    - { row: 1, field: "v", value: "+1" }
+    - { row: 2, field: "v", value: " 1" }
+    - { row: 3, field: "v", value: "1 " }
+    - { row: 4, field: "v", value: "1.0" }
+    - { row: 5, field: "v", value: "1e3" }
+    - { row: 6, field: "v", value: "1,000" }
+    - { row: 7, field: "v", value: "one" }
+    - { row: 8, field: "v", value: "-" }

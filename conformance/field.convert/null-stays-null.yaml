@@ -1,0 +1,10 @@
+description: Null stays null. It is not a conversion failure, whatever onEmptyString says.
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "stop", onEmptyString: "fail" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [[null], ["2"]]
+expect:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [[null], ["2"]]
+  failures: []

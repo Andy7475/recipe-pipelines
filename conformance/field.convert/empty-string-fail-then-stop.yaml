@@ -1,0 +1,8 @@
+description: With onEmptyString fail and onFailure stop, the empty string stops the run.
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "stop", onEmptyString: "fail" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [[""]]
+expect:
+  error: { code: "conversionFailure", row: 1, field: "v" }

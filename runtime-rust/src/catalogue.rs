@@ -15,6 +15,10 @@ const ARGUMENT_SCHEMAS: &[(&str, &str)] = &[
         include_str!("../../catalogue/operations/csv.read@1.schema.json"),
     ),
     (
+        "field.convert@1",
+        include_str!("../../catalogue/operations/field.convert@1.schema.json"),
+    ),
+    (
         "field.rename@1",
         include_str!("../../catalogue/operations/field.rename@1.schema.json"),
     ),

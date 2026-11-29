@@ -1,0 +1,10 @@
+description: Only the named field changes. Other fields keep their type and values.
+op: field.convert@1
+args: { field: "id", to: "integer", onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "id", type: "string" }, { name: "name", type: "string" }]
+  rows: [["1", "007"], ["2", ""]]
+expect:
+  fields: [{ name: "id", type: "integer" }, { name: "name", type: "string" }]
+  rows: [["1", "007"], ["2", ""]]
+  failures: []

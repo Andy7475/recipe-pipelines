@@ -1,0 +1,10 @@
+description: With scale 0 there is no decimal point in the output, and any digit after the point is a conversion failure.
+op: field.convert@1
+args: { field: "v", to: "decimal", scale: 0, onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["12"], ["12.0"], ["-007"]]
+expect:
+  fields: [{ name: "v", type: "decimal", scale: 0 }]
+  rows: [["12"], [null], ["-7"]]
+  failures: [{ row: 2, field: "v", value: "12.0" }]

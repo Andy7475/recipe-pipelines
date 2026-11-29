@@ -1,6 +1,7 @@
 //! Operations, and running one operation on one value.
 
 mod csv_read;
+mod field_convert;
 mod field_rename;
 
 use serde_json::Value as Json;
@@ -53,6 +54,7 @@ pub fn run_operation(
     match reference {
         "csv.read@1" => csv_read::run(args, input),
         "field.rename@1" => field_rename::run(args, input),
+        "field.convert@1" => field_convert::run(args, input),
         _ => unreachable!("{reference} is in the catalogue but has no implementation"),
     }
 }

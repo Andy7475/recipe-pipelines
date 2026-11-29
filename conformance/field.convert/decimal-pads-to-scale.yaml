@@ -1,0 +1,10 @@
+description: "Decimal text is -?[0-9]+(.[0-9]+)?. Values with fewer digits after the point are padded with zeros to the scale. Leading zeros are removed, and negative zero is zero."
+op: field.convert@1
+args: { field: "v", to: "decimal", scale: 2, onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["12.5"], ["12"], ["-3.1"], ["007.25"], ["-0.0"], ["0.05"]]
+expect:
+  fields: [{ name: "v", type: "decimal", scale: 2 }]
+  rows: [["12.50"], ["12.00"], ["-3.10"], ["7.25"], ["0.00"], ["0.05"]]
+  failures: []

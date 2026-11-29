@@ -1,0 +1,12 @@
+description: More digits after the point than the scale is a conversion failure, with no rounding, even when the extra digits are zeros.
+op: field.convert@1
+args: { field: "v", to: "decimal", scale: 2, onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1.234"], ["12.500"], ["1.23"]]
+expect:
+  fields: [{ name: "v", type: "decimal", scale: 2 }]
+  rows: [[null], [null], ["1.23"]]
+  failures:
+    - { row: 1, field: "v", value: "1.234" }
+    - { row: 2, field: "v", value: "12.500" }

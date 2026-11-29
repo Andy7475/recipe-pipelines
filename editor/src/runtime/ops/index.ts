@@ -4,6 +4,7 @@ import { argumentProblem, operation } from "../catalogue";
 import { StepError } from "../errors";
 import type { Failure, Field, Table, Value } from "../value";
 import { csvRead } from "./csvRead";
+import { fieldConvert, fieldConvertSchema } from "./fieldConvert";
 import { fieldRename, fieldRenameSchema } from "./fieldRename";
 
 /** What one operation produces: a value, and the conversion failures that became null. */
@@ -24,6 +25,7 @@ interface Implementation {
 const implementations: Record<string, Implementation> = {
   "csv.read@1": { run: csvRead },
   "field.rename@1": { run: fieldRename, outputSchema: fieldRenameSchema },
+  "field.convert@1": { run: fieldConvert, outputSchema: fieldConvertSchema },
 };
 
 /** The table inside a value whose type the dispatch has already checked. */

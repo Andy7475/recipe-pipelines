@@ -14,6 +14,12 @@ const rename = (field: string, newName: string): Step => ({
   args: { field, newName },
   disabled: false,
 });
+const convert = (field: string, extra: Record<string, unknown> = {}): Step => ({
+  op: "field.convert@1",
+  args: { field, to: "integer", onFailure: "stop", onEmptyString: "setNull", ...extra },
+  disabled: false,
+});
+const withBadId = new TextEncoder().encode("id,name\n1,Ana\nx,Ben\n");
 const recipe = (...steps: Step[]): Recipe => ({ name: "test", catalogue: "core@0.1", steps });
 const names = (fields: Field[] | null) => fields?.map((f) => `${f.name}:${f.type}`) ?? null;
 
@@ -65,5 +71,36 @@ describe("checkRecipe", () => {
   it("reports a step that needs a table but gets bytes", () => {
     const views = checkRecipe(recipe(rename("a", "b")), people);
     expect(views[0].error).toMatchObject({ code: "valueTypeMismatch", step: 1 });
+  });
+});
+
+describe("checkRecipe with conversions", () => {
+  it("marks a field whose type a step changed", () => {
+    const views = checkRecipe(recipe(read, convert("id")), people);
+    expect(views[1].changes).toEqual([{ index: 0, kind: "typeChanged", from: "id" }]);
+  });
+
+  it("offers a field argument only the field types it accepts", () => {
+    const views = checkRecipe(recipe(read, convert("id"), convert("sex")), people);
+    expect(names(views[2].pickerFields.field)).toEqual(["full_name:string", "sex:string"]);
+  });
+
+  it("lists the cells a conversion failure set to null, in that step and the steps after it", () => {
+    const views = checkRecipe(recipe(read, convert("id", { onFailure: "setNull" }), rename("name", "given")), withBadId);
+    expect(views[1].failures).toEqual([{ row: 2, field: "id", value: "x" }]);
+    expect(views[1].failedCells).toEqual([[2, 0]]);
+    expect(views[2].failures).toEqual([]);
+    expect(views[2].failedCells).toEqual([[2, 0]]);
+  });
+
+  it("still checks later steps when a step stops on the data", () => {
+    const views = checkRecipe(recipe(read, convert("id"), rename("name", "given"), rename("missing", "x")), withBadId);
+    expect(views[1].error).toMatchObject({ code: "conversionFailure", step: 2, row: 2, field: "id" });
+    expect(views[2]).toMatchObject({ error: null, value: null });
+    expect(names(views[2].outputFields)).toEqual(["id:integer", "given:string"]);
+    expect(views[3].error).toMatchObject({
+      code: "fieldNotFound",
+      message: "field missing does not exist after step 3",
+    });
   });
 });

@@ -1,0 +1,8 @@
+description: An argument that does not apply to the target type is a step error. scale is for decimal only.
+op: field.convert@1
+args: { field: "v", to: "integer", scale: 2, onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "argumentInvalid" }

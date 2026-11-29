@@ -69,7 +69,7 @@ steps:
 
 ## Argument schemas
 
-- Use only these keywords: `type`, `enum`, `const`, `required`, `properties`, `additionalProperties`, `items`, `minLength`, `minimum`, `maximum`, and `if`/`then`. UI hints go in `x-ui`, which runtimes ignore.
+- Use only these keywords: `type`, `enum`, `const`, `required`, `properties`, `additionalProperties`, `items`, `minLength`, `minimum`, `maximum`, `default`, and `allOf` with `if`/`then`/`else`. The `false` schema marks an argument that is not allowed, for example `scale` when `to` is not `decimal`. UI hints go in `x-ui`, which runtimes ignore. `default` is only for the editor: runtimes never fill in defaults.
 - Every schema has `additionalProperties: false` and lists every argument in `required`. An unknown or missing argument is then an `argumentInvalid` step error.
 - Conformance cases include `argumentInvalid` cases, so the two runtimes' validators are tested against each other.
 

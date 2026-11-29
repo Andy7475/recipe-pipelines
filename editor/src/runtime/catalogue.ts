@@ -50,7 +50,8 @@ export interface Operation {
   arguments: ArgumentSchema;
 }
 
-const ajv = new Ajv2020({ strict: true, allErrors: false });
+// strictRequired is off: `then: { required: [...] }` names properties defined at the top level, which is valid.
+const ajv = new Ajv2020({ strict: true, strictRequired: false, allErrors: false });
 ajv.addKeyword({ keyword: "x-ui" });
 
 const validators = new Map<string, ValidateFunction>();

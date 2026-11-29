@@ -1,0 +1,10 @@
+description: "Integer text is -?[0-9]+. Leading zeros are allowed, and -0 is 0."
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"], ["-42"], ["007"], ["-0"], ["0"]]
+expect:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [["1"], ["-42"], ["7"], ["0"], ["0"]]
+  failures: []
