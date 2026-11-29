@@ -73,7 +73,7 @@ pub fn encode_failure(failure: &Failure, step: Option<usize>) -> Json {
 
 pub fn encode_step_error(error: &StepError, step: Option<usize>) -> Json {
     let mut out = Map::new();
-    out.insert("code".into(), json!(error.code));
+    out.insert("code".into(), json!(error.code.as_str()));
     if let Some(step) = step {
         out.insert("step".into(), json!(step));
     }

@@ -1,25 +1,30 @@
 //! `field.rename@1`: gives a field a new name. The field keeps its position, type and values.
 
+use serde::Deserialize;
 use serde_json::Value as Json;
 
-use super::{OperationOutput, table_input};
-use crate::error::StepError;
+use super::{OperationOutput, find_field, read_args, table_input};
+use crate::error::{ErrorCode, StepError};
 use crate::value::Value;
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Args {
+    field: String,
+    new_name: String,
+}
+
 pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
+    let Args { field, new_name } = read_args(args)?;
     let mut table = table_input(input);
-    let field = args["field"].as_str().unwrap();
-    let new_name = args["newName"].as_str().unwrap();
-    let index = table
-        .field_index(field)
-        .ok_or_else(|| StepError::field_not_found(field))?;
-    if new_name != field && table.field_index(new_name).is_some() {
+    let index = find_field(&table, &field)?;
+    if new_name != field && table.field_index(&new_name).is_some() {
         return Err(StepError::new(
-            "fieldExists",
+            ErrorCode::FieldExists,
             format!("a field named {new_name} already exists"),
         )
         .at_field(new_name));
     }
-    table.fields[index].name = new_name.to_string();
+    table.fields[index].name = new_name;
     Ok(OperationOutput::new(Value::Table(table)))
 }

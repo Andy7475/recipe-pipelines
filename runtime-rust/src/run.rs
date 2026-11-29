@@ -37,7 +37,7 @@ impl RunOutcome {
             }
             RunOutcome::StepError { step, error } => encode_step_error(error, Some(*step)),
             RunOutcome::RecipeError(error) => {
-                json!({ "error": { "code": error.code, "message": error.message } })
+                json!({ "error": { "code": error.code.as_str(), "message": error.message } })
             }
         }
     }

@@ -88,11 +88,36 @@ pub enum Value {
     Table(Table),
 }
 
-impl Value {
-    pub fn type_name(&self) -> &'static str {
+/// The kind of value that passes between steps.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ValueType {
+    Bytes,
+    Table,
+}
+
+impl ValueType {
+    /// The name used in `catalogue.json` and in messages.
+    pub fn name(self) -> &'static str {
         match self {
-            Value::Bytes(_) => "bytes",
-            Value::Table(_) => "table",
+            ValueType::Bytes => "bytes",
+            ValueType::Table => "table",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<ValueType> {
+        match name {
+            "bytes" => Some(ValueType::Bytes),
+            "table" => Some(ValueType::Table),
+            _ => None,
+        }
+    }
+}
+
+impl Value {
+    pub fn value_type(&self) -> ValueType {
+        match self {
+            Value::Bytes(_) => ValueType::Bytes,
+            Value::Table(_) => ValueType::Table,
         }
     }
 }

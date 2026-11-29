@@ -1,11 +1,63 @@
 //! `field.convert@1`: converts a string field to an integer, decimal, boolean or date field.
 
+use serde::{Deserialize, Deserializer};
 use serde_json::Value as Json;
 
 use super::date_pattern::DatePattern;
-use super::{OperationOutput, table_input};
-use crate::error::StepError;
+use super::{OperationOutput, find_string_field, read_args, table_input};
+use crate::error::{ErrorCode, StepError};
+use crate::text::is_ascii_digits;
 use crate::value::{Cell, Failure, FieldType, Value};
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum To {
+    Integer,
+    Decimal,
+    Boolean,
+    Date,
+}
+
+#[derive(Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+enum OnFailure {
+    Stop,
+    SetNull,
+}
+
+#[derive(Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+enum OnEmptyString {
+    SetNull,
+    Fail,
+}
+
+/// The argument schema decides which of the optional arguments are present for each target type.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Args {
+    field: String,
+    to: To,
+    #[serde(default, deserialize_with = "whole_number")]
+    scale: Option<u32>,
+    date_format: Option<String>,
+    true_values: Option<Vec<String>>,
+    false_values: Option<Vec<String>>,
+    on_failure: OnFailure,
+    on_empty_string: OnEmptyString,
+}
+
+/// The schema allows a whole number written as 2.0 (JSON Schema counts it as an integer).
+fn whole_number<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<u32>, D::Error> {
+    let number = f64::deserialize(deserializer)?;
+    if number.fract() == 0.0 && (0.0..=u32::MAX as f64).contains(&number) {
+        Ok(Some(number as u32))
+    } else {
+        Err(serde::de::Error::custom(format!(
+            "{number} is not a whole number"
+        )))
+    }
+}
 
 /// What a string is converted to, with the arguments that apply to that target type.
 enum Target {
@@ -21,23 +73,16 @@ enum Target {
 }
 
 impl Target {
-    fn from_args(args: &Json) -> Result<Target, StepError> {
-        match args["to"].as_str().unwrap() {
-            "integer" => Ok(Target::Integer),
-            "decimal" => Ok(Target::Decimal {
-                // The schema allows only whole numbers from 0 to 18. A conformance case may write one as 2.0.
-                scale: args["scale"].as_f64().unwrap() as u32,
+    fn from_args(args: &Args) -> Result<Target, StepError> {
+        let missing = || StepError::argument_invalid("an argument for the target type is missing");
+        match args.to {
+            To::Integer => Ok(Target::Integer),
+            To::Decimal => Ok(Target::Decimal {
+                scale: args.scale.ok_or_else(missing)?,
             }),
-            "boolean" => {
-                let list = |key: &str| -> Vec<String> {
-                    args[key]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|v| v.as_str().unwrap().to_string())
-                        .collect()
-                };
-                let (trues, falses) = (list("trueValues"), list("falseValues"));
+            To::Boolean => {
+                let trues = args.true_values.clone().ok_or_else(missing)?;
+                let falses = args.false_values.clone().ok_or_else(missing)?;
                 if let Some(both) = trues.iter().find(|v| falses.contains(v)) {
                     return Err(StepError::argument_invalid(format!(
                         "{both:?} is in both trueValues and falseValues"
@@ -45,10 +90,9 @@ impl Target {
                 }
                 Ok(Target::Boolean { trues, falses })
             }
-            "date" => DatePattern::parse(args["dateFormat"].as_str().unwrap())
+            To::Date => DatePattern::parse(args.date_format.as_deref().ok_or_else(missing)?)
                 .map(Target::Date)
                 .map_err(StepError::argument_invalid),
-            other => unreachable!("the argument schema allows no target type {other}"),
         }
     }
 
@@ -81,23 +125,11 @@ impl Target {
 }
 
 pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
+    let args: Args = read_args(args)?;
     let mut table = table_input(input);
-    let name = args["field"].as_str().unwrap();
-    let index = table
-        .field_index(name)
-        .ok_or_else(|| StepError::field_not_found(name))?;
-    if table.fields[index].field_type != FieldType::String {
-        return Err(StepError::new(
-            "fieldTypeMismatch",
-            format!(
-                "field {name} is not a string field; field.convert@1 converts only string fields"
-            ),
-        )
-        .at_field(name));
-    }
-    let target = Target::from_args(args)?;
-    let set_null_on_failure = args["onFailure"] == "setNull";
-    let empty_string_fails = args["onEmptyString"] == "fail";
+    let name = args.field.as_str();
+    let index = find_string_field(&table, name, "field.convert@1")?;
+    let target = Target::from_args(&args)?;
 
     let mut failures = Vec::new();
     for (row_index, row) in table.rows.iter_mut().enumerate() {
@@ -107,18 +139,16 @@ pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
             Cell::String(text) => text.clone(),
             _ => unreachable!("a string field holds only strings and null"),
         };
-        let converted = if text.is_empty() {
-            if empty_string_fails {
-                None
-            } else {
-                Some(Cell::Null)
-            }
-        } else {
+        let converted = if !text.is_empty() {
             target.convert(&text)
+        } else if args.on_empty_string == OnEmptyString::Fail {
+            None
+        } else {
+            Some(Cell::Null)
         };
         row[index] = match converted {
             Some(cell) => cell,
-            None if set_null_on_failure => {
+            None if args.on_failure == OnFailure::SetNull => {
                 failures.push(Failure {
                     row: row_number,
                     field: name.to_string(),
@@ -128,7 +158,7 @@ pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
             }
             None => {
                 return Err(StepError::new(
-                    "conversionFailure",
+                    ErrorCode::ConversionFailure,
                     format!("row {row_number}: {text:?} in field {name} cannot be converted"),
                 )
                 .at_row(row_number)
@@ -143,13 +173,9 @@ pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
     })
 }
 
-fn all_digits(text: &str) -> bool {
-    !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit())
-}
-
 /// `-?[0-9]+`, in the 64-bit signed range.
 fn parse_integer(text: &str) -> Option<i64> {
-    if !all_digits(text.strip_prefix('-').unwrap_or(text)) {
+    if !is_ascii_digits(text.strip_prefix('-').unwrap_or(text)) {
         return None;
     }
     text.parse().ok()
@@ -162,12 +188,9 @@ fn parse_decimal(text: &str, scale: u32) -> Option<String> {
         Some(rest) => (true, rest),
         None => (false, text),
     };
-    let (whole, fraction) = match unsigned.split_once('.') {
-        Some((whole, fraction)) => (whole, fraction),
-        None => (unsigned, ""),
-    };
-    if !all_digits(whole)
-        || (unsigned.contains('.') && !all_digits(fraction))
+    let (whole, fraction) = unsigned.split_once('.').unwrap_or((unsigned, ""));
+    if !is_ascii_digits(whole)
+        || (unsigned.contains('.') && !is_ascii_digits(fraction))
         || fraction.len() > scale
     {
         return None;

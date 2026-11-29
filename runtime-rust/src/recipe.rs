@@ -3,7 +3,7 @@
 use serde_json::Value as Json;
 
 use crate::catalogue;
-use crate::error::RecipeError;
+use crate::error::{ErrorCode, RecipeError};
 use crate::yaml::read_yaml;
 
 /// The only recipe file format version this runtime reads.
@@ -33,7 +33,7 @@ pub fn parse_recipe(text: &str) -> Result<Recipe, RecipeError> {
         && version != FORMAT_VERSION
     {
         return Err(RecipeError {
-            code: "recipeVersionUnsupported",
+            code: ErrorCode::RecipeVersionUnsupported,
             message: format!(
                 "recipe format version {version} is not supported; this runtime reads version {FORMAT_VERSION}"
             ),
@@ -45,7 +45,7 @@ pub fn parse_recipe(text: &str) -> Result<Recipe, RecipeError> {
     let catalogue = json["catalogue"].as_str().unwrap().to_string();
     if !catalogue::supports(&catalogue) {
         return Err(RecipeError {
-            code: "catalogueUnsupported",
+            code: ErrorCode::CatalogueUnsupported,
             message: format!("catalogue {catalogue} is not supported by this runtime"),
         });
     }

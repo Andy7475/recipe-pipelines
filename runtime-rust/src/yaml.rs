@@ -9,6 +9,8 @@
 use std::str::Chars;
 
 use serde_json::{Map, Value as Json};
+
+use crate::text::is_ascii_digits;
 use yaml_rust2::parser::{Event, Parser, Tag};
 use yaml_rust2::scanner::TScalarStyle;
 
@@ -67,10 +69,7 @@ fn plain(text: &str) -> Json {
 /// `0` or `-?[1-9][0-9]*`: no sign other than `-`, no leading zeros, no `-0`.
 fn is_canonical_integer(text: &str) -> bool {
     let digits = text.strip_prefix('-').unwrap_or(text);
-    text == "0"
-        || (!digits.is_empty()
-            && !digits.starts_with('0')
-            && digits.bytes().all(|b| b.is_ascii_digit()))
+    text == "0" || (is_ascii_digits(digits) && !digits.starts_with('0'))
 }
 
 struct Reader<'a> {

@@ -6,6 +6,7 @@ pub mod json;
 pub mod ops;
 pub mod recipe;
 pub mod run;
+mod text;
 pub mod value;
 pub mod yaml;
 

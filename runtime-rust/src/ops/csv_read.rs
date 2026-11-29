@@ -5,25 +5,35 @@
 
 use std::collections::HashSet;
 
+use serde::Deserialize;
 use serde_json::Value as Json;
 
-use super::OperationOutput;
-use crate::error::StepError;
+use super::{OperationOutput, read_args};
+use crate::error::{ErrorCode, StepError};
 use crate::value::{Cell, Field, FieldType, Table, Value};
 
 const BYTE_ORDER_MARK: &[u8] = b"\xEF\xBB\xBF";
 
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Args {
+    delimiter: char,
+    header_row: bool,
+}
+
 pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
+    let Args {
+        delimiter,
+        header_row,
+    } = read_args(args)?;
     let Value::Bytes(bytes) = input else {
         unreachable!("input type is checked before run")
     };
-    let delimiter = args["delimiter"].as_str().unwrap().chars().next().unwrap();
-    let header_row = args["headerRow"].as_bool().unwrap();
 
     let bytes = bytes.strip_prefix(BYTE_ORDER_MARK).unwrap_or(&bytes);
     let text = std::str::from_utf8(bytes).map_err(|e| {
         StepError::new(
-            "csvInvalidUtf8",
+            ErrorCode::CsvInvalidUtf8,
             format!("the input is not valid UTF-8: {e}"),
         )
     })?;
@@ -31,23 +41,26 @@ pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
     // Row numbers count data rows from 1. With a header row, the header is row 0.
     let row_number = |record: usize| if header_row { record } else { record + 1 };
     let records = parse_records(text, delimiter).map_err(|record| {
-        StepError::new("csvQuote", "a double quote is in the wrong place")
+        StepError::new(ErrorCode::CsvQuote, "a double quote is in the wrong place")
             .at_row(row_number(record))
     })?;
 
     let mut records = records.into_iter();
     let names: Vec<String> = if header_row {
-        let header = records
-            .next()
-            .ok_or_else(|| StepError::new("csvHeaderInvalid", "the input has no header row"))?;
+        let header = records.next().ok_or_else(|| {
+            StepError::new(ErrorCode::CsvHeaderInvalid, "the input has no header row")
+        })?;
         let mut seen = HashSet::new();
         for name in &header {
             if name.is_empty() {
-                return Err(StepError::new("csvHeaderInvalid", "a header name is empty"));
+                return Err(StepError::new(
+                    ErrorCode::CsvHeaderInvalid,
+                    "a header name is empty",
+                ));
             }
             if !seen.insert(name.as_str()) {
                 return Err(StepError::new(
-                    "csvHeaderInvalid",
+                    ErrorCode::CsvHeaderInvalid,
                     format!("the header name {name} appears twice"),
                 ));
             }
@@ -64,7 +77,7 @@ pub fn run(args: &Json, input: Value) -> Result<OperationOutput, StepError> {
         if record.len() != expected {
             let row = rows.len() + 1;
             return Err(StepError::new(
-                "csvRowLength",
+                ErrorCode::CsvRowLength,
                 format!(
                     "row {row} has {} values, but the table has {expected} fields",
                     record.len()
