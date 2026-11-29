@@ -1,0 +1,52 @@
+recipe: 1
+name: "bio"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false
+  - op: "field.convert@1"
+    args:
+      field: "id"
+      to: "integer"
+      onFailure: "stop"
+      onEmptyString: "setNull"
+    disabled: false
+  - op: "field.convert@1"
+    args:
+      field: "dob"
+      to: "date"
+      dateFormat: "yyyy-MM-dd"
+      onFailure: "stop"
+      onEmptyString: "setNull"
+    disabled: false
+  - op: "field.convert@1"
+    args:
+      field: "is_member"
+      to: "boolean"
+      trueValues: ["true", "yes", "1"]
+      falseValues: ["false", "no", "0"]
+      onFailure: "setNull"
+      onEmptyString: "setNull"
+    disabled: false
+  - op: "field.replace@1"
+    args:
+      field: "sex"
+      find: "M"
+      replaceWith: "Male"
+      match: "whole"
+    disabled: false
+  - op: "field.replace@1"
+    args:
+      field: "sex"
+      find: "F"
+      replaceWith: "Female"
+      match: "whole"
+    disabled: false
+  - op: "field.rename@1"
+    args:
+      field: "dob"
+      newName: "date_of_birth"
+    disabled: false
