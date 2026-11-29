@@ -35,7 +35,7 @@ _Avoid_: Commented-out step, muted step
 ## Running
 
 **Runtime**:
-Any program that runs a recipe. The prototype has two: the TypeScript runtime and the Rust runtime.
+Any program that runs a recipe: the TypeScript runtime, the Rust runtime, and the Java runtime (the Rust runtime compiled to WebAssembly and run in the JVM).
 _Avoid_: Engine, executor, preview
 
 **Editor**:

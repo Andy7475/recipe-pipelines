@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>recipe-pipelines</groupId>
+  <artifactId>runtime-java</artifactId>
+  <version>0.1.0</version>
+  <name>Recipe runtime for the JVM</name>
+  <description>Runs recipe files in the JVM, using the Rust runtime compiled to WebAssembly (ADR 0004).</description>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <!-- javac needs the incubator module too, because SimdInterpreterMachine uses it. -->
+    <maven.compiler.compilerArgs>--add-modules=jdk.incubator.vector</maven.compiler.compilerArgs>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <chicory.version>1.4.0</chicory.version>
+    <!-- Where cargo writes the WebAssembly module. -->
+    <wasm.dir>${project.basedir}/../runtime-wasm</wasm.dir>
+    <wasm.file>${wasm.dir}/target/wasm32-wasip1/release/recipe_runtime_wasm.wasm</wasm.file>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>runtime</artifactId>
+      <version>${chicory.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>wasi</artifactId>
+      <version>${chicory.version}</version>
+    </dependency>
+    <!-- The module uses WebAssembly SIMD (see ADR 0004); this interpreter runs it with the JDK Vector API. -->
+    <dependency>
+      <groupId>com.dylibso.chicory</groupId>
+      <artifactId>simd</artifactId>
+      <version>${chicory.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>2.20.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.13.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>runtime-java</finalName>
+    <plugins>
+      <!-- Build the WebAssembly module from runtime-wasm/ with cargo. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.6.2</version>
+        <executions>
+          <execution>
+            <id>build-wasm</id>
+            <phase>generate-resources</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <executable>cargo</executable>
+              <workingDirectory>${wasm.dir}</workingDirectory>
+              <arguments>
+                <argument>build</argument>
+                <argument>--release</argument>
+                <argument>--target</argument>
+                <argument>wasm32-wasip1</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Put the module in the jar, at /recipe_runtime.wasm. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>copy-wasm</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${wasm.dir}/target/wasm32-wasip1/release</directory>
+                  <includes><include>recipe_runtime_wasm.wasm</include></includes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <argLine>--add-modules jdk.incubator.vector</argLine>
+        </configuration>
+      </plugin>
+      <!-- One runnable jar: java -jar target/runtime-java.jar run <recipe-file> <csv-file> -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals><goal>shade</goal></goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>recipepipelines.runtime.Main</mainClass>
+                </transformer>
+              </transformers>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

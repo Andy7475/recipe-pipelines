@@ -37,3 +37,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  java:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+          components: clippy, rustfmt
+      - run: cargo fmt --check && cargo clippy --release --target wasm32-wasip1 -- -D warnings
+        working-directory: runtime-wasm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      # Builds the WebAssembly module with cargo, runs the conformance cases in the JVM, builds the jar.
+      - run: mvn -B package
+        working-directory: runtime-java
