@@ -1,0 +1,23 @@
+# CLAUDE.md
+
+Read [docs/whitepaper.md](docs/whitepaper.md) before you change the design or start new work. It is an export of the Claude Doc "Recipes as Portable Pipelines" (https://claude.ai/artifact/Hp77LApnZeKxsm716UMicY). The doc is the source. The two diagrams (architecture and roadmap) are only in the doc.
+
+## Key decisions
+
+- **Fresh app, not a CyberChef fork.** Copy CyberChef's layout and vocabulary (operation, argument, recipe, input, output). Do not copy its code. If any code is copied, keep its Apache-2.0 notices and record where it came from.
+- **Operations are named by ID and major version** in recipe files, for example `field.rename@1`. Never by display name.
+- **Every argument is written out in the recipe file, including defaults.** A runtime must not fill in a default from its own code.
+- **Column arguments store the column name**, not its position.
+- **Read CSV does not infer types.** Every column starts as `string`. Each type change is a visible `field.convert` step.
+- Arguments and data types are described with JSON Schema. UI-only details go in an `x-ui` keyword that runtimes ignore.
+- A shared conformance suite (operation, arguments, input, expected output) checks that every runtime gives the same result.
+
+## Prototype scope
+
+- Input: one CSV file.
+- Operations: `csv.read@1`, `field.rename@1`, `field.convert@1` (target types `integer`, `decimal`, `boolean`, `date`), `field.replace@1` (match defaults to whole value).
+- Runtimes: browser editor (Vite and TypeScript) and a Rust command-line program. Java comes later.
+
+## Writing style
+
+Use plain, literal prose: plain words, short sentences, no metaphors.
