@@ -14,6 +14,8 @@ Read [docs/whitepaper.md](docs/whitepaper.md) before you change the design or st
 
 ## Prototype scope
 
+The full set of prototype decisions is in [docs/prototype-spec.md](docs/prototype-spec.md). Terms are defined in [CONTEXT.md](CONTEXT.md). Read both before building.
+
 - Input: one CSV file.
 - Operations: `csv.read@1`, `field.rename@1`, `field.convert@1` (target types `integer`, `decimal`, `boolean`, `date`), `field.replace@1` (match defaults to whole value).
 - Runtimes: browser editor (Vite and TypeScript) and a Rust command-line program. Java comes later.
