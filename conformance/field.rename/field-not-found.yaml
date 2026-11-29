@@ -1,0 +1,8 @@
+description: Naming a field that does not exist is a step error.
+op: field.rename@1
+args: { field: "name", newName: "full_name" }
+input:
+  fields: [{ name: "id", type: "integer" }, { name: "full_name", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "Ana Silva", "F"], ["3", null, ""]]
+expect:
+  error: { code: "fieldNotFound", field: "name" }

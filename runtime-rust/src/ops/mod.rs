@@ -1,12 +1,13 @@
 //! Operations, and running one operation on one value.
 
 mod csv_read;
+mod field_rename;
 
 use serde_json::Value as Json;
 
 use crate::catalogue;
 use crate::error::StepError;
-use crate::value::{Failure, Value};
+use crate::value::{Failure, Table, Value};
 
 /// What one operation produces: a value, and the conversion failures that became null.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +52,15 @@ pub fn run_operation(
     }
     match reference {
         "csv.read@1" => csv_read::run(args, input),
+        "field.rename@1" => field_rename::run(args, input),
         _ => unreachable!("{reference} is in the catalogue but has no implementation"),
+    }
+}
+
+/// The table inside a value whose type the dispatch has already checked.
+fn table_input(input: Value) -> Table {
+    match input {
+        Value::Table(table) => table,
+        Value::Bytes(_) => unreachable!("input type is checked before run"),
     }
 }

@@ -376,3 +376,17 @@ table.data td.empty::after {
 table.data td.failed {
   background: var(--failed-cell);
 }
+
+table.data .row-number {
+  color: var(--null);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.step-head {
+  cursor: pointer;
+}
+
+.status:empty {
+  display: none;
+}

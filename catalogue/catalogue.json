@@ -12,6 +12,17 @@
       "input": "bytes",
       "output": "table",
       "arguments": "operations/csv.read@1.schema.json"
+    },
+    {
+      "id": "field.rename",
+      "version": 1,
+      "title": "Rename field",
+      "description": "Gives a field a new name. The field keeps its position and type.",
+      "kind": "map",
+      "sideEffects": "pure",
+      "input": "table",
+      "output": "table",
+      "arguments": "operations/field.rename@1.schema.json"
     }
   ]
 }

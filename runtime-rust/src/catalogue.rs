@@ -9,10 +9,16 @@ const CATALOGUE_JSON: &str = include_str!("../../catalogue/catalogue.json");
 const RECIPE_SCHEMA: &str = include_str!("../../catalogue/recipe.schema.json");
 
 /// Argument schemas, by operation reference. Every operation in `catalogue.json` must be listed here.
-const ARGUMENT_SCHEMAS: &[(&str, &str)] = &[(
-    "csv.read@1",
-    include_str!("../../catalogue/operations/csv.read@1.schema.json"),
-)];
+const ARGUMENT_SCHEMAS: &[(&str, &str)] = &[
+    (
+        "csv.read@1",
+        include_str!("../../catalogue/operations/csv.read@1.schema.json"),
+    ),
+    (
+        "field.rename@1",
+        include_str!("../../catalogue/operations/field.rename@1.schema.json"),
+    ),
+];
 
 /// One operation in the catalogue.
 pub struct Operation {
