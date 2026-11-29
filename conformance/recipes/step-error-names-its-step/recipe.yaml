@@ -1,0 +1,14 @@
+recipe: 1
+name: "step-error-names-its-step"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false

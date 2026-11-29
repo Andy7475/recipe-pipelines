@@ -1,0 +1,9 @@
+description: A quoted value can hold line breaks, which are kept as they are.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\n\"line one\r\nline two\",2\n"
+expect:
+  fields: [{ name: "a", type: "string" }, { name: "b", type: "string" }]
+  rows: [["line one\r\nline two", "2"]]
+  failures: []

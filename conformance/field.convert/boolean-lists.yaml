@@ -1,0 +1,10 @@
+description: A value is true if it is in trueValues and false if it is in falseValues.
+op: field.convert@1
+args: { field: "v", to: "boolean", trueValues: ["true", "yes", "1"], falseValues: ["false", "no", "0"], onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["true"], ["yes"], ["1"], ["false"], ["no"], ["0"]]
+expect:
+  fields: [{ name: "v", type: "boolean" }]
+  rows: [[true], [true], [true], [false], [false], [false]]
+  failures: []

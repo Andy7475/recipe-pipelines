@@ -1,0 +1,21 @@
+recipe: 1
+name: "step-numbers-count-disabled-steps"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false
+  - op: "field.rename@1"
+    args:
+      field: "full_name"
+      newName: "name"
+    disabled: true
+  - op: "field.convert@1"
+    args:
+      field: "id"
+      to: "integer"
+      onFailure: "stop"
+      onEmptyString: "setNull"
+    disabled: false

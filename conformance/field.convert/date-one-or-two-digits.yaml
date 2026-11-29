@@ -1,0 +1,11 @@
+description: d and M take one or two digits. They take two when two digits follow.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "d.M.yyyy", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1.2.2001"], ["01.02.2001"], ["12.11.2001"], ["123.1.2001"]]
+expect:
+  fields: [{ name: "v", type: "date" }]
+  rows: [["2001-02-01"], ["2001-02-01"], ["2001-11-12"], [null]]
+  failures:
+    - { row: 4, field: "v", value: "123.1.2001" }

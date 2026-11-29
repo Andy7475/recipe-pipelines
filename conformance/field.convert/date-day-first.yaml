@@ -1,0 +1,13 @@
+description: Characters that are not pattern letters must appear as they are. dd and MM need exactly two digits.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "dd/MM/yyyy", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["30/07/2001"], ["1/07/2001"], ["30-07-2001"], ["30/07/01"]]
+expect:
+  fields: [{ name: "v", type: "date" }]
+  rows: [["2001-07-30"], [null], [null], [null]]
+  failures:
+    - { row: 2, field: "v", value: "1/07/2001" }
+    - { row: 3, field: "v", value: "30-07-2001" }
+    - { row: 4, field: "v", value: "30/07/01" }

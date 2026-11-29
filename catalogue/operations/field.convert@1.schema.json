@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "field.convert@1 arguments",
+  "type": "object",
+  "properties": {
+    "field": {
+      "type": "string",
+      "minLength": 1,
+      "x-ui": { "label": "Field", "widget": "field", "fieldTypes": ["string"] }
+    },
+    "to": {
+      "type": "string",
+      "enum": ["integer", "decimal", "boolean", "date"],
+      "default": "integer",
+      "x-ui": { "label": "Convert to" }
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18,
+      "default": 2,
+      "x-ui": { "label": "Scale", "showWhen": { "to": ["decimal"] } }
+    },
+    "dateFormat": {
+      "type": "string",
+      "minLength": 1,
+      "default": "yyyy-MM-dd",
+      "x-ui": { "label": "Date format", "showWhen": { "to": ["date"] } }
+    },
+    "trueValues": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["true", "yes", "1"],
+      "x-ui": { "label": "True values", "widget": "lines", "showWhen": { "to": ["boolean"] } }
+    },
+    "falseValues": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["false", "no", "0"],
+      "x-ui": { "label": "False values", "widget": "lines", "showWhen": { "to": ["boolean"] } }
+    },
+    "onFailure": {
+      "type": "string",
+      "enum": ["stop", "setNull"],
+      "default": "stop",
+      "x-ui": { "label": "On failure", "optionLabels": { "stop": "Stop the run", "setNull": "Set null" } }
+    },
+    "onEmptyString": {
+      "type": "string",
+      "enum": ["setNull", "fail"],
+      "default": "setNull",
+      "x-ui": { "label": "Empty string", "optionLabels": { "setNull": "Set null", "fail": "Count as a failure" } }
+    }
+  },
+  "required": ["field", "to", "onFailure", "onEmptyString"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "to": { "const": "decimal" } } },
+      "then": { "required": ["scale"] },
+      "else": { "properties": { "scale": false } }
+    },
+    {
+      "if": { "properties": { "to": { "const": "date" } } },
+      "then": { "required": ["dateFormat"] },
+      "else": { "properties": { "dateFormat": false } }
+    },
+    {
+      "if": { "properties": { "to": { "const": "boolean" } } },
+      "then": { "required": ["trueValues", "falseValues"] },
+      "else": { "properties": { "trueValues": false, "falseValues": false } }
+    }
+  ]
+}

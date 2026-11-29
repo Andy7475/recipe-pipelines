@@ -1,0 +1,8 @@
+description: Every argument must be written out. A missing match is a step error, not whole by default.
+op: field.replace@1
+args: { field: "v", find: "1", replaceWith: "2" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "argumentInvalid" }

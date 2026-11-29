@@ -1,0 +1,7 @@
+description: A double quote inside a value that does not start with a quote is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\n1,x\"y\n"
+expect:
+  error: { code: "csvQuote", row: 1 }

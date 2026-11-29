@@ -1,0 +1,16 @@
+recipe: 1
+name: "failures-carry-their-step"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.read@1"
+    args:
+      delimiter: ","
+      headerRow: true
+    disabled: false
+  - op: "field.convert@1"
+    args:
+      field: "id"
+      to: "integer"
+      onFailure: "setNull"
+      onEmptyString: "setNull"
+    disabled: false

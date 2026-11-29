@@ -1,0 +1,9 @@
+description: A quoted value can hold the delimiter, and "" inside quotes is one double quote.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "name,note\n\"Lee, Chris\",\"said \"\"hi\"\"\"\n"
+expect:
+  fields: [{ name: "name", type: "string" }, { name: "note", type: "string" }]
+  rows: [["Lee, Chris", "said \"hi\""]]
+  failures: []

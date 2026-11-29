@@ -1,0 +1,7 @@
+recipe: 1
+name: "unknown-operation"
+catalogue: "core@0.1"
+steps:
+  - op: "csv.write@1"
+    args: {}
+    disabled: false

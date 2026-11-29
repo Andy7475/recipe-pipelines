@@ -1,0 +1,10 @@
+description: The lists are whatever the recipe gives. Nothing else counts as true or false.
+op: field.convert@1
+args: { field: "v", to: "boolean", trueValues: ["Y"], falseValues: ["N"], onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["Y"], ["N"], ["true"], [""]]
+expect:
+  fields: [{ name: "v", type: "boolean" }]
+  rows: [[true], [false], [null], [null]]
+  failures: [{ row: 3, field: "v", value: "true" }]

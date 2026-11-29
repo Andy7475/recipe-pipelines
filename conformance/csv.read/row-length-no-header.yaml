@@ -1,0 +1,7 @@
+description: Without a header row, every row must have as many values as the first row.
+op: csv.read@1
+args: { delimiter: ",", headerRow: false }
+input:
+  text: "1,2\n3,4,5\n"
+expect:
+  error: { code: "csvRowLength", row: 2 }

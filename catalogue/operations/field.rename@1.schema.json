@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "field.rename@1 arguments",
+  "type": "object",
+  "properties": {
+    "field": {
+      "type": "string",
+      "minLength": 1,
+      "x-ui": { "label": "Field", "widget": "field" }
+    },
+    "newName": {
+      "type": "string",
+      "minLength": 1,
+      "x-ui": { "label": "New name" }
+    }
+  },
+  "required": ["field", "newName"],
+  "additionalProperties": false
+}

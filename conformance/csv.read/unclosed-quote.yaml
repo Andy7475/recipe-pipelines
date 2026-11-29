@@ -1,0 +1,7 @@
+description: A quoted value that never closes is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a\n\"x\n"
+expect:
+  error: { code: "csvQuote", row: 1 }

@@ -1,0 +1,8 @@
+description: A pattern letter outside yyyy, MM, dd, M and d is a step error. Here H and m are not supported.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "yyyy-MM-dd HH:mm", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["2001-07-30 10:00"]]
+expect:
+  error: { code: "argumentInvalid" }

@@ -1,0 +1,9 @@
+description: A leading UTF-8 byte order mark is removed. The input is EF BB BF then "a\n1\n".
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  base64: "77u/YQoxCg=="
+expect:
+  fields: [{ name: "a", type: "string" }]
+  rows: [["1"]]
+  failures: []

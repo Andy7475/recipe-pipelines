@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recipe file, format version 1",
+  "type": "object",
+  "properties": {
+    "recipe": { "type": "integer" },
+    "name": { "type": "string", "minLength": 1 },
+    "catalogue": { "type": "string" },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "op": { "type": "string" },
+          "args": { "type": "object" },
+          "disabled": { "type": "boolean" }
+        },
+        "required": ["op", "args", "disabled"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["recipe", "name", "catalogue", "steps"],
+  "additionalProperties": false
+}

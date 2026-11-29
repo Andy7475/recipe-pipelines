@@ -1,0 +1,8 @@
+description: The year must be yyyy. A two-digit year pattern is a step error.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "yy-MM-dd", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["01-07-30"]]
+expect:
+  error: { code: "argumentInvalid" }

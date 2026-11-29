@@ -1,0 +1,9 @@
+description: Rows may end with \r\n.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\r\n1,2\r\n3,4\r\n"
+expect:
+  fields: [{ name: "a", type: "string" }, { name: "b", type: "string" }]
+  rows: [["1", "2"], ["3", "4"]]
+  failures: []

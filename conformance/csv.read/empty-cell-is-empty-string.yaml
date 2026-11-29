@@ -1,0 +1,9 @@
+description: An empty cell is the empty string, not null.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "id,sex\n3,\n"
+expect:
+  fields: [{ name: "id", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["3", ""]]
+  failures: []

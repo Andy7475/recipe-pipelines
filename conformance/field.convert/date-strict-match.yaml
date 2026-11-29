@@ -1,0 +1,16 @@
+description: The whole value must match the pattern. No trimming, no extra text, no other separators.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "yyyy-MM-dd", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1990-04-12 "], ["1990-4-12"], ["1990/04/12"], ["19900412"], ["90-04-12"], ["1990-04-12T00:00"]]
+expect:
+  fields: [{ name: "v", type: "date" }]
+  rows: [[null], [null], [null], [null], [null], [null]]
+  failures:
+    - { row: 1, field: "v", value: "1990-04-12 " }
+    - { row: 2, field: "v", value: "1990-4-12" }
+    - { row: 3, field: "v", value: "1990/04/12" }
+    - { row: 4, field: "v", value: "19900412" }
+    - { row: 5, field: "v", value: "90-04-12" }
+    - { row: 6, field: "v", value: "1990-04-12T00:00" }

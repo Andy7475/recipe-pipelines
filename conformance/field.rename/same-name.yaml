@@ -1,0 +1,10 @@
+description: Renaming a field to its own name is allowed and changes nothing.
+op: field.rename@1
+args: { field: "sex", newName: "sex" }
+input:
+  fields: [{ name: "id", type: "integer" }, { name: "full_name", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "Ana Silva", "F"], ["3", null, ""]]
+expect:
+  fields: [{ name: "id", type: "integer" }, { name: "full_name", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "Ana Silva", "F"], ["3", null, ""]]
+  failures: []

@@ -1,0 +1,7 @@
+description: Text between a closing quote and the next delimiter is a step error.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\n1,2\n\"x\"y,3\n"
+expect:
+  error: { code: "csvQuote", row: 2 }

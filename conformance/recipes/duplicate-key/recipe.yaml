@@ -1,0 +1,5 @@
+recipe: 1
+name: "duplicate-key"
+name: "duplicate-key-again"
+catalogue: "core@0.1"
+steps: []

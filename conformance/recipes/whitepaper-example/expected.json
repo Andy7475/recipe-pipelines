@@ -1,0 +1,15 @@
+{
+  "fields": [
+    { "name": "id", "type": "integer" },
+    { "name": "name", "type": "string" },
+    { "name": "sex", "type": "string" },
+    { "name": "dob", "type": "date" },
+    { "name": "is_member", "type": "boolean" }
+  ],
+  "rows": [
+    ["1", "Ana Silva", "F", "1990-04-12", true],
+    ["2", "Ben Okoro", "MALE", "1985-11-03", false],
+    ["3", "Chris Lee", "", "2001-07-30", true]
+  ],
+  "failures": []
+}

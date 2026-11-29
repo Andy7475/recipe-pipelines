@@ -1,0 +1,8 @@
+description: Converting to decimal needs a scale. A runtime never fills in a default.
+op: field.convert@1
+args: { field: "v", to: "decimal", onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "argumentInvalid" }

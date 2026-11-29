@@ -1,0 +1,8 @@
+description: A part given twice is a step error.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "dd-MM-yyyy-dd", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["30-07-2001-30"]]
+expect:
+  error: { code: "argumentInvalid" }

@@ -1,0 +1,14 @@
+description: Matching is exact and case-sensitive, with no trimming. A value in neither list is a conversion failure.
+op: field.convert@1
+args: { field: "v", to: "boolean", trueValues: ["true", "yes", "1"], falseValues: ["false", "no", "0"], onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["TRUE"], ["Yes"], [" true"], ["2"]]
+expect:
+  fields: [{ name: "v", type: "boolean" }]
+  rows: [[null], [null], [null], [null]]
+  failures:
+    - { row: 1, field: "v", value: "TRUE" }
+    - { row: 2, field: "v", value: "Yes" }
+    - { row: 3, field: "v", value: " true" }
+    - { row: 4, field: "v", value: "2" }

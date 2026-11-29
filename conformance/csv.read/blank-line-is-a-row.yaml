@@ -1,0 +1,7 @@
+description: A blank line in the middle is a row with one empty string, so it has the wrong length here.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a,b\n1,2\n\n3,4\n"
+expect:
+  error: { code: "csvRowLength", row: 2 }

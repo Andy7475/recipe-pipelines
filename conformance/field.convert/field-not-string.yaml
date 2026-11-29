@@ -1,0 +1,8 @@
+description: field.convert@1 converts only string fields. Any other field type is a step error.
+op: field.convert@1
+args: { field: "v", to: "decimal", scale: 2, onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [["1"]]
+expect:
+  error: { code: "fieldTypeMismatch", field: "v" }

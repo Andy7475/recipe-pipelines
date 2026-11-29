@@ -1,0 +1,7 @@
+description: Input that is not valid UTF-8 is a step error. The input is "a\n" then byte FF then "\n".
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  base64: "YQr/Cg=="
+expect:
+  error: { code: "csvInvalidUtf8" }

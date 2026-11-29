@@ -1,0 +1,10 @@
+description: With match whole, find "" matches the empty string, and nothing else.
+op: field.replace@1
+args: { field: "v", find: "", replaceWith: "UNKNOWN", match: "whole" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [[""], ["F"], [null]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["UNKNOWN"], ["F"], [null]]
+  failures: []

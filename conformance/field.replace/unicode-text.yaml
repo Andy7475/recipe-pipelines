@@ -1,0 +1,10 @@
+description: Text outside ASCII is matched as written.
+op: field.replace@1
+args: { field: "v", find: "é", replaceWith: "e", match: "part" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["café"], ["résumé"], ["e"]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["cafe"], ["resume"], ["e"]]
+  failures: []

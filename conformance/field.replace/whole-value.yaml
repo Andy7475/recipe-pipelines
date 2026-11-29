@@ -1,0 +1,10 @@
+description: With match whole, only a value equal to find is replaced. Null and other values are unchanged.
+op: field.replace@1
+args: { field: "v", find: "M", replaceWith: "MALE", match: "whole" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["M"], ["F"], ["MALE"], ["Mx"], ["m"], [""], [null]]
+expect:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["MALE"], ["F"], ["MALE"], ["Mx"], ["m"], [""], [null]]
+  failures: []

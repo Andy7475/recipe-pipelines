@@ -1,0 +1,16 @@
+description: The date must exist in the calendar. Years run from 0001 to 9999.
+op: field.convert@1
+args: { field: "v", to: "date", dateFormat: "yyyy-MM-dd", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["2001-02-30"], ["2000-02-29"], ["1900-02-29"], ["2001-13-01"], ["2001-00-10"], ["2001-04-31"], ["0000-01-01"], ["0001-01-01"]]
+expect:
+  fields: [{ name: "v", type: "date" }]
+  rows: [[null], ["2000-02-29"], [null], [null], [null], [null], [null], ["0001-01-01"]]
+  failures:
+    - { row: 1, field: "v", value: "2001-02-30" }
+    - { row: 3, field: "v", value: "1900-02-29" }
+    - { row: 4, field: "v", value: "2001-13-01" }
+    - { row: 5, field: "v", value: "2001-00-10" }
+    - { row: 6, field: "v", value: "2001-04-31" }
+    - { row: 7, field: "v", value: "0000-01-01" }

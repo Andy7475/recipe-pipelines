@@ -1,0 +1,12 @@
+description: Integers are 64-bit signed. A value outside that range is a conversion failure.
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["9223372036854775807"], ["9223372036854775808"], ["-9223372036854775808"], ["-9223372036854775809"], ["00009223372036854775807"]]
+expect:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [["9223372036854775807"], [null], ["-9223372036854775808"], [null], ["9223372036854775807"]]
+  failures:
+    - { row: 2, field: "v", value: "9223372036854775808" }
+    - { row: 4, field: "v", value: "-9223372036854775809" }

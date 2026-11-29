@@ -1,0 +1,10 @@
+description: With onEmptyString setNull, the empty string becomes null and is not a conversion failure.
+op: field.convert@1
+args: { field: "v", to: "integer", onFailure: "stop", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"], [""]]
+expect:
+  fields: [{ name: "v", type: "integer" }]
+  rows: [["1"], [null]]
+  failures: []

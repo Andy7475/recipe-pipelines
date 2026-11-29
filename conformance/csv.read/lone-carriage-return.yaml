@@ -1,0 +1,9 @@
+description: A \r that is not followed by \n is an ordinary character, not a line end.
+op: csv.read@1
+args: { delimiter: ",", headerRow: true }
+input:
+  text: "a\nx\ry\n"
+expect:
+  fields: [{ name: "a", type: "string" }]
+  rows: [["x\ry"]]
+  failures: []

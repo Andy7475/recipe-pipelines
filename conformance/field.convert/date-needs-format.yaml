@@ -1,0 +1,8 @@
+description: Converting to date needs a dateFormat. A runtime never fills in a default.
+op: field.convert@1
+args: { field: "v", to: "date", onFailure: "setNull", onEmptyString: "setNull" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["2001-07-30"]]
+expect:
+  error: { code: "argumentInvalid" }

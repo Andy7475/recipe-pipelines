@@ -1,0 +1,1 @@
+{ "fields": [{ "name": "id", "type": "decimal", "scale": 2 }, { "name": "name", "type": "string" }], "rows": [["1.00", "Ana"]], "failures": [] }

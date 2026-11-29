@@ -1,0 +1,8 @@
+description: Renaming to a name that another field already has is a step error.
+op: field.rename@1
+args: { field: "full_name", newName: "sex" }
+input:
+  fields: [{ name: "id", type: "integer" }, { name: "full_name", type: "string" }, { name: "sex", type: "string" }]
+  rows: [["1", "Ana Silva", "F"], ["3", null, ""]]
+expect:
+  error: { code: "fieldExists", field: "sex" }

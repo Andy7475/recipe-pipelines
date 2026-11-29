@@ -1,0 +1,7 @@
+description: A missing argument is a step error. A runtime never fills in a default.
+op: csv.read@1
+args: { delimiter: "," }
+input:
+  text: "a\n1\n"
+expect:
+  error: { code: "argumentInvalid" }

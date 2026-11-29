@@ -1,0 +1,7 @@
+description: field.rename needs a table. Bytes as input is a step error.
+op: field.rename@1
+args: { field: "a", newName: "b" }
+input:
+  text: "a\n1\n"
+expect:
+  error: { code: "valueTypeMismatch" }

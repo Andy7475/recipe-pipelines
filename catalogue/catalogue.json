@@ -1,0 +1,50 @@
+{
+  "name": "core",
+  "version": "0.1",
+  "operations": [
+    {
+      "id": "csv.read",
+      "version": 1,
+      "title": "Read CSV",
+      "description": "Reads CSV text into a table. Every field is a string.",
+      "kind": "flatMap",
+      "sideEffects": "pure",
+      "input": "bytes",
+      "output": "table",
+      "arguments": "operations/csv.read@1.schema.json"
+    },
+    {
+      "id": "field.rename",
+      "version": 1,
+      "title": "Rename field",
+      "description": "Gives a field a new name. The field keeps its position and type.",
+      "kind": "map",
+      "sideEffects": "pure",
+      "input": "table",
+      "output": "table",
+      "arguments": "operations/field.rename@1.schema.json"
+    },
+    {
+      "id": "field.convert",
+      "version": 1,
+      "title": "Convert field",
+      "description": "Converts a string field to an integer, decimal, boolean or date field.",
+      "kind": "map",
+      "sideEffects": "pure",
+      "input": "table",
+      "output": "table",
+      "arguments": "operations/field.convert@1.schema.json"
+    },
+    {
+      "id": "field.replace",
+      "version": 1,
+      "title": "Replace value",
+      "description": "Replaces a value, or part of a value, in a string field.",
+      "kind": "map",
+      "sideEffects": "pure",
+      "input": "table",
+      "output": "table",
+      "arguments": "operations/field.replace@1.schema.json"
+    }
+  ]
+}

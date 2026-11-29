@@ -1,0 +1,8 @@
+description: Naming a field that does not exist is a step error.
+op: field.replace@1
+args: { field: "w", find: "1", replaceWith: "2", match: "whole" }
+input:
+  fields: [{ name: "v", type: "string" }]
+  rows: [["1"]]
+expect:
+  error: { code: "fieldNotFound", field: "w" }
