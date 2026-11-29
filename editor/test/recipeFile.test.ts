@@ -115,3 +115,12 @@ steps:
     );
   });
 });
+
+describe("the whitepaper example recipe", () => {
+  it("is in the fixed form, so loading and saving it gives the same bytes", async () => {
+    const { readFileSync } = await import("node:fs");
+    const path = new URL("../../conformance/recipes/whitepaper-example/recipe.yaml", import.meta.url);
+    const text = readFileSync(path, "utf8");
+    expect(writeRecipeFile(loadRecipeFile(text))).toBe(text);
+  });
+});

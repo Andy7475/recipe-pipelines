@@ -8,6 +8,8 @@ import type { Recipe, Step } from "../runtime/recipe";
 import type { Cell, Field, Table, Value } from "../runtime/value";
 import { loadRecipeFile, writeRecipeFile } from "../editor/recipeFile";
 import { RecipeError } from "../runtime/errors";
+import exampleInput from "../../../conformance/recipes/whitepaper-example/input.csv?raw";
+import exampleRecipe from "../../../conformance/recipes/whitepaper-example/recipe.yaml?raw";
 import { h } from "./dom";
 import { type Args, argumentForm, completeArgs, typeLabel } from "./forms";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
@@ -143,6 +145,18 @@ async function openRecipeFile(file: File): Promise<void> {
   changed();
 }
 
+function loadExample(): void {
+  state.recipe = loadRecipeFile(exampleRecipe);
+  state.input = new TextEncoder().encode(exampleInput);
+  inputText.value = exampleInput;
+  inputNote.textContent = `${state.input.length} bytes`;
+  nameInput.value = state.recipe.name;
+  state.selected = null;
+  recipeMessage.textContent = "Opened the example from the whitepaper";
+  recipeMessage.className = "recipe-message";
+  changed();
+}
+
 function saveRecipeFile(): void {
   const blob = new Blob([writeRecipeFile(state.recipe)], { type: "text/yaml" });
   const link = h("a", { href: URL.createObjectURL(blob), download: `${state.recipe.name || "recipe"}.yaml` });
@@ -184,6 +198,7 @@ document.getElementById("app")!.append(
       }),
     ),
     h("button", { class: "button", onClick: saveRecipeFile }, "Save recipe"),
+    h("button", { class: "button", onClick: loadExample }, "Load example"),
   ),
   h("main", { class: "panes" }, operationsPane, recipePane, h("div", { class: "io" }, inputPane, outputPane)),
 );

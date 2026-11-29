@@ -192,7 +192,7 @@ Or, when a step error stops the run:
 
 ## Done when
 
-- [ ] The editor runs the example recipe on the example CSV and shows the typed output table.
-- [ ] The editor saves the recipe as YAML, and loading and saving it again gives the same bytes.
-- [ ] `recipe run` gives the same output JSON as the editor for the example recipe.
-- [ ] Both runtimes pass every case in `conformance/`.
+- [x] The editor runs the example recipe on the example CSV and shows the typed output table.
+- [x] The editor saves the recipe as YAML, and loading and saving it again gives the same bytes.
+- [x] `recipe run` gives the same output JSON as the editor for the example recipe.
+- [x] Both runtimes pass every case in `conformance/`.
