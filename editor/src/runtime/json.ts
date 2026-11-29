@@ -88,27 +88,27 @@ function decodeField(json: any): Field {
 
 function decodeCell(field: Field, json: unknown): Cell {
   if (json === null) return null;
-  const bad = () => new Error(`${JSON.stringify(json)} is not a valid ${field.type} value`);
+  const invalid = () => new Error(`${JSON.stringify(json)} is not a valid ${field.type} value`);
   switch (field.type) {
     case "string":
-      if (typeof json !== "string") throw bad();
+      if (typeof json !== "string") throw invalid();
       return json;
     case "integer": {
-      if (typeof json !== "string" || !/^-?(0|[1-9][0-9]*)$/.test(json) || json === "-0") throw bad();
+      if (typeof json !== "string" || !/^-?(0|[1-9][0-9]*)$/.test(json) || json === "-0") throw invalid();
       return BigInt(json);
     }
     case "decimal": {
-      if (typeof json !== "string") throw bad();
+      if (typeof json !== "string") throw invalid();
       const fraction = json.split(".")[1] ?? "";
-      if (fraction.length !== field.scale) throw bad();
+      if (fraction.length !== field.scale) throw invalid();
       return json;
     }
     case "boolean":
-      if (typeof json !== "boolean") throw bad();
+      if (typeof json !== "boolean") throw invalid();
       return json;
     case "date": {
       const match = typeof json === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(json) : null;
-      if (!match || isoDate(+match[1], +match[2], +match[3]) === null) throw bad();
+      if (!match || isoDate(+match[1], +match[2], +match[3]) === null) throw invalid();
       return json as string;
     }
   }

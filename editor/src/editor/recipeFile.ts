@@ -6,12 +6,7 @@
 // recipe, but its comments and formatting are lost.
 
 import { operation } from "../runtime/catalogue";
-import { FORMAT_VERSION, type Recipe, parseRecipe } from "../runtime/recipe";
-
-/** Reads a recipe file. Throws RecipeError. */
-export function loadRecipeFile(text: string): Recipe {
-  return parseRecipe(text);
-}
+import { FORMAT_VERSION, type Recipe } from "../runtime/recipe";
 
 export function writeRecipeFile(recipe: Recipe): string {
   const lines = [`recipe: ${FORMAT_VERSION}`, `name: ${quote(recipe.name)}`, `catalogue: ${quote(recipe.catalogue)}`];

@@ -2,6 +2,7 @@
 
 import { StepError } from "../errors";
 import type { Field, Value } from "../value";
+import { findField } from "./fields";
 import { type OperationOutput, tableInput } from "./index";
 
 interface Args {
@@ -10,8 +11,7 @@ interface Args {
 }
 
 export function fieldRenameSchema(fields: Field[], args: Args): Field[] {
-  const index = fields.findIndex((f) => f.name === args.field);
-  if (index < 0) throw StepError.fieldNotFound(args.field);
+  const index = findField(fields, args.field);
   if (args.newName !== args.field && fields.some((f) => f.name === args.newName)) {
     throw new StepError("fieldExists", `a field named ${args.newName} already exists`, undefined, args.newName);
   }

@@ -1,9 +1,24 @@
 // Step errors and recipe errors. See conformance/README.md for the codes.
 
+export type RecipeErrorCode = "recipeInvalid" | "recipeVersionUnsupported" | "catalogueUnsupported";
+
+export type StepErrorCode =
+  | "operationUnknown"
+  | "valueTypeMismatch"
+  | "argumentInvalid"
+  | "fieldNotFound"
+  | "fieldExists"
+  | "fieldTypeMismatch"
+  | "conversionFailure"
+  | "csvInvalidUtf8"
+  | "csvRowLength"
+  | "csvHeaderInvalid"
+  | "csvQuote";
+
 /** A step that cannot produce output. The run stops at that step. */
 export class StepError extends Error {
   constructor(
-    readonly code: string,
+    readonly code: StepErrorCode,
     message: string,
     readonly row?: number,
     readonly field?: string,
@@ -23,7 +38,7 @@ export class StepError extends Error {
 /** A recipe file that cannot be read as a recipe. No step runs. */
 export class RecipeError extends Error {
   constructor(
-    readonly code: string,
+    readonly code: RecipeErrorCode,
     message: string,
   ) {
     super(message);
@@ -36,7 +51,7 @@ export class RecipeError extends Error {
 
 /** The plain JSON form of an error. `step` is left out when there is no recipe. */
 export interface ErrorJson {
-  code: string;
+  code: StepErrorCode | RecipeErrorCode;
   step?: number;
   row?: number;
   field?: string;

@@ -88,9 +88,9 @@ describe("checkRecipe with conversions", () => {
   it("lists the cells a conversion failure set to null, in that step and the steps after it", () => {
     const views = checkRecipe(recipe(read, convert("id", { onFailure: "setNull" }), rename("name", "given")), withBadId);
     expect(views[1].failures).toEqual([{ row: 2, field: "id", value: "x" }]);
-    expect(views[1].failedCells).toEqual([[2, 0]]);
+    expect(views[1].failedCells).toEqual([{ row: 2, index: 0 }]);
     expect(views[2].failures).toEqual([]);
-    expect(views[2].failedCells).toEqual([[2, 0]]);
+    expect(views[2].failedCells).toEqual([{ row: 2, index: 0 }]);
   });
 
   it("still checks later steps when a step stops on the data", () => {

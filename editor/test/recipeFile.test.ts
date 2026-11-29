@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from "vitest";
 
-import { loadRecipeFile, writeRecipeFile } from "../src/editor/recipeFile";
+import { writeRecipeFile } from "../src/editor/recipeFile";
+import { parseRecipe } from "../src/runtime/recipe";
 import type { Recipe } from "../src/runtime/recipe";
 
 const example: Recipe = {
@@ -87,7 +88,7 @@ describe("writeRecipeFile", () => {
     };
     const text = writeRecipeFile(tricky);
     expect(text).toContain('delimiter: "\\t"');
-    expect(loadRecipeFile(text)).toEqual(tricky);
+    expect(parseRecipe(text)).toEqual(tricky);
   });
 
   it("escapes characters that YAML does not allow in a file, so every runtime can read the file", () => {
@@ -106,13 +107,13 @@ describe("writeRecipeFile", () => {
     expect(text).toContain(String.raw`find: "x\u007fy"`);
     expect(text).toContain(String.raw`replaceWith: "\u0085\u0080\u009f\ufffe"`);
     expect(text).not.toMatch(/[\u007f-\u009f\ufffe]/);
-    expect(loadRecipeFile(text)).toEqual(controls);
+    expect(parseRecipe(text)).toEqual(controls);
   });
 });
 
-describe("loadRecipeFile", () => {
+describe("parseRecipe on recipe files", () => {
   it("gives back the same bytes when a file the editor wrote is loaded and saved", () => {
-    expect(writeRecipeFile(loadRecipeFile(exampleFile))).toBe(exampleFile);
+    expect(writeRecipeFile(parseRecipe(exampleFile))).toBe(exampleFile);
   });
 
   it("reads a file written by hand and saves it in the fixed form, losing comments", () => {
@@ -123,13 +124,13 @@ catalogue: core@0.1
 steps:
   - { op: csv.read@1, disabled: false, args: { delimiter: ",", headerRow: true } }
 `;
-    const recipe = loadRecipeFile(byHand);
+    const recipe = parseRecipe(byHand);
     expect(recipe.steps).toEqual([example.steps[0]]);
     expect(writeRecipeFile(recipe)).toBe(exampleFile.split("  - op: \"field.rename@1\"")[0]);
   });
 
   it("throws a recipe error for a file that is not a recipe", () => {
-    expect(() => loadRecipeFile("recipe: 2\nname: x\ncatalogue: core@0.1\nsteps: []\n")).toThrow(
+    expect(() => parseRecipe("recipe: 2\nname: x\ncatalogue: core@0.1\nsteps: []\n")).toThrow(
       expect.objectContaining({ code: "recipeVersionUnsupported" }),
     );
   });
@@ -140,6 +141,6 @@ describe("the whitepaper example recipe", () => {
     const { readFileSync } = await import("node:fs");
     const path = new URL("../../conformance/recipes/whitepaper-example/recipe.yaml", import.meta.url);
     const text = readFileSync(path, "utf8");
-    expect(writeRecipeFile(loadRecipeFile(text))).toBe(text);
+    expect(writeRecipeFile(parseRecipe(text))).toBe(text);
   });
 });

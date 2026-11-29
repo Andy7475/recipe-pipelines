@@ -2,6 +2,7 @@
 
 import { StepError } from "../errors";
 import { DatePattern } from "./datePattern";
+import { findStringField } from "./fields";
 import type { Cell, Failure, Field, Value } from "../value";
 import { type OperationOutput, tableInput } from "./index";
 
@@ -54,29 +55,16 @@ function target(args: Args): Target {
   }
 }
 
-function fieldIndex(fields: Field[], args: Args): number {
-  const index = fields.findIndex((f) => f.name === args.field);
-  if (index < 0) throw StepError.fieldNotFound(args.field);
-  if (fields[index].type !== "string") {
-    throw new StepError(
-      "fieldTypeMismatch",
-      `field ${args.field} is not a string field; field.convert@1 converts only string fields`,
-      undefined,
-      args.field,
-    );
-  }
-  return index;
-}
-
 export function fieldConvertSchema(fields: Field[], args: Args): Field[] {
-  const index = fieldIndex(fields, args);
+  const index = findStringField(fields, args.field, "field.convert@1");
   const to = target(args);
   return fields.map((f, i) => (i === index ? to.field(f.name) : f));
 }
 
 export function fieldConvert(args: Args, input: Value): OperationOutput {
   const table = tableInput(input);
-  const index = fieldIndex(table.fields, args);
+  const fields = fieldConvertSchema(table.fields, args);
+  const index = findStringField(table.fields, args.field, "field.convert@1");
   const to = target(args);
   const failures: Failure[] = [];
   const rows = table.rows.map((row, rowIndex) => {
@@ -103,7 +91,6 @@ export function fieldConvert(args: Args, input: Value): OperationOutput {
     out[index] = converted;
     return out;
   });
-  const fields = table.fields.map((f, i) => (i === index ? to.field(f.name) : f));
   return { value: { kind: "table", table: { fields, rows } }, failures };
 }
 

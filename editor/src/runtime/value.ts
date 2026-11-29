@@ -30,10 +30,6 @@ export interface Failure {
   value: string;
 }
 
-export function fieldIndex(table: Table, name: string): number {
-  return table.fields.findIndex((f) => f.name === name);
-}
-
 /** Returns "YYYY-MM-DD" if the date exists in the calendar, otherwise null. */
 export function isoDate(year: number, month: number, day: number): string | null {
   const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
