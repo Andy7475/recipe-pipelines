@@ -6,6 +6,8 @@ import type { StepView } from "../editor/checker";
 import { type Operation, catalogueReference, operation, operations } from "../runtime/catalogue";
 import type { Recipe, Step } from "../runtime/recipe";
 import type { Cell, Field, Table, Value } from "../runtime/value";
+import { loadRecipeFile, writeRecipeFile } from "../editor/recipeFile";
+import { RecipeError } from "../runtime/errors";
 import { h } from "./dom";
 import { type Args, argumentForm, completeArgs, typeLabel } from "./forms";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
@@ -101,10 +103,53 @@ function setArgument(index: number, name: string, value: unknown, structural: bo
   run();
 }
 
+function toggleStep(index: number): void {
+  const step = state.recipe.steps[index];
+  step.disabled = !step.disabled;
+  changed();
+}
+
 function select(index: number): void {
   state.selected = state.selected === index ? null : index;
   renderStepStatus();
   renderOutput();
+}
+
+// ---- Recipe files ----
+
+const recipeMessage = h("span", { class: "recipe-message" });
+const nameInput = h("input", {
+  type: "text",
+  value: state.recipe.name,
+  spellcheck: "false",
+  onInput: () => {
+    state.recipe.name = nameInput.value;
+  },
+});
+
+async function openRecipeFile(file: File): Promise<void> {
+  try {
+    state.recipe = loadRecipeFile(await file.text());
+  } catch (error) {
+    if (!(error instanceof RecipeError)) throw error;
+    recipeMessage.textContent = `${file.name} cannot be opened: ${error.message}`;
+    recipeMessage.className = "recipe-message error";
+    return;
+  }
+  recipeMessage.textContent = `Opened ${file.name}`;
+  recipeMessage.className = "recipe-message";
+  nameInput.value = state.recipe.name;
+  state.selected = null;
+  changed();
+}
+
+function saveRecipeFile(): void {
+  const blob = new Blob([writeRecipeFile(state.recipe)], { type: "text/yaml" });
+  const link = h("a", { href: URL.createObjectURL(blob), download: `${state.recipe.name || "recipe"}.yaml` });
+  link.click();
+  URL.revokeObjectURL(link.href);
+  recipeMessage.textContent = `Saved ${link.download}`;
+  recipeMessage.className = "recipe-message";
 }
 
 // ---- Layout ----
@@ -120,6 +165,25 @@ document.getElementById("app")!.append(
     { class: "bar" },
     h("h1", {}, "Recipe editor"),
     h("span", { class: "catalogue" }, `catalogue ${catalogueReference}`),
+    recipeMessage,
+    h("label", { class: "name" }, "Recipe name", nameInput),
+    h(
+      "label",
+      { class: "button" },
+      "Open recipe…",
+      h("input", {
+        type: "file",
+        accept: ".yaml,.yml,.json,text/yaml,application/json",
+        hidden: true,
+        onChange: (e: Event) => {
+          const input = e.target as HTMLInputElement;
+          const file = input.files?.[0];
+          if (file) void openRecipeFile(file);
+          input.value = "";
+        },
+      }),
+    ),
+    h("button", { class: "button", onClick: saveRecipeFile }, "Save recipe"),
   ),
   h("main", { class: "panes" }, operationsPane, recipePane, h("div", { class: "io" }, inputPane, outputPane)),
 );
@@ -178,7 +242,7 @@ function stepCard(step: Step, index: number): StepParts {
   const form = op ? buildForm(op, step, index) : null;
   const card = h(
     "li",
-    { class: "step" },
+    { class: step.disabled ? "step disabled" : "step" },
     h(
       "div",
       {
@@ -197,6 +261,18 @@ function stepCard(step: Step, index: number): StepParts {
       h("code", {}, step.op),
       badge,
       h("span", { class: "spacer" }),
+      h(
+        "button",
+        {
+          class: "toggle",
+          title: step.disabled ? "Enable this step" : "Disable this step: every runtime skips it",
+          onClick: (e: Event) => {
+            e.stopPropagation();
+            toggleStep(index);
+          },
+        },
+        step.disabled ? "Enable" : "Disable",
+      ),
       h(
         "button",
         {
@@ -251,6 +327,7 @@ function renderStepStatus(): void {
 }
 
 function statusView(view: StepView): Node[] {
+  if (view.disabled) return [h("p", { class: "hint" }, "Disabled: every runtime skips this step.")];
   if (view.error) return [h("p", { class: "message error" }, view.error.message)];
   const notRun = view.notRun ? h("p", { class: "hint" }, "Not run: an earlier step has no output.") : null;
   if (!view.outputFields) return notRun ? [notRun] : [];

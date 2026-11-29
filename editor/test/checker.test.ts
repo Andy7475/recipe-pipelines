@@ -104,3 +104,28 @@ describe("checkRecipe with conversions", () => {
     });
   });
 });
+
+describe("checkRecipe with disabled steps", () => {
+  const off = (step: Step): Step => ({ ...step, disabled: true });
+
+  it("passes the fields through a disabled step unchanged", () => {
+    const views = checkRecipe(recipe(read, off(rename("full_name", "name")), rename("full_name", "given")), people);
+    expect(views[1]).toMatchObject({ disabled: true, error: null, changes: [] });
+    expect(names(views[1].outputFields)).toEqual(["id:string", "full_name:string", "sex:string"]);
+    expect(views[2].error).toBeNull();
+    expect(names(views[2].outputFields)).toEqual(["id:string", "given:string", "sex:string"]);
+  });
+
+  it("does not check a disabled step", () => {
+    const views = checkRecipe(recipe(read, off(rename("missing", "x"))), people);
+    expect(views[1].error).toBeNull();
+  });
+
+  it("names the last enabled step in a broken-reference message", () => {
+    const views = checkRecipe(
+      recipe(read, rename("full_name", "name"), off(rename("sex", "gender")), rename("full_name", "x")),
+      people,
+    );
+    expect(views[3].error?.message).toBe("field full_name does not exist after step 2");
+  });
+});
